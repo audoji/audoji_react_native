@@ -1,0 +1,43 @@
+# Task ID: 7
+# Title: Implement Authentication Screens
+# Status: pending
+# Dependencies: 1, 2, 5
+# Priority: medium
+# Description: Develop authentication screens and integrate with backend.
+# Details:
+Create onboarding, login, and signup screens. Connect to `/auth/*` endpoints for user management. Implement password reset and social media integration.
+
+# Test Strategy:
+Test user registration, login, and password reset flows with various inputs.
+
+# Subtasks:
+## 1. Design Onboarding, Login, and Signup Screens [pending]
+### Dependencies: None
+### Description: Create user interface designs for onboarding, login, and signup screens, ensuring a smooth and intuitive user experience.
+### Details:
+Include wireframes and UI flows for each screen, considering error states and accessibility.
+
+## 2. Implement Backend Endpoints Integration [pending]
+### Dependencies: 7.1
+### Description: Integrate the frontend screens with backend authentication and user management endpoints.
+### Details:
+Handle API requests for login, signup, and user data retrieval, including error handling and loading states.
+
+## 3. Implement Password Reset Functionality [pending]
+### Dependencies: 7.2
+### Description: Add password reset flow, including UI screens and backend integration for requesting and confirming password resets.
+### Details:
+Ensure secure token handling and validation for password reset requests.
+
+## 4. Add Social Media Login Options [pending]
+### Dependencies: 7.2
+### Description: Integrate third-party authentication providers (e.g., Google, Facebook) for social media login.
+### Details:
+Implement OAuth flows, handle provider callbacks, and link social accounts to user profiles.
+
+## 6. Test All Authentication and Authorization Flows [pending]
+### Dependencies: 7.3, 7.4
+### Description: Conduct comprehensive testing of all user flows, including onboarding, login, signup, password reset, social login, and MFA.
+### Details:
+Perform unit, integration, and end-to-end tests to ensure reliability, security, and proper error handling.
+
