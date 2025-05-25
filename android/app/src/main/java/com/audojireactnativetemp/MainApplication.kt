@@ -1,4 +1,4 @@
-package com.audojireactnativetemp
+package com.AudojiReactNative
 
 import android.app.Application
 import com.facebook.react.PackageList
