@@ -1,0 +1,9 @@
+{
+  "users": [],
+  "protected": [
+    {
+      "id": 1,
+      "data": "This is protected data only accessible with a valid JWT."
+    }
+  ]
+}
