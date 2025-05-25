@@ -1,6 +1,6 @@
 # Task ID: 6
 # Title: Create Audio Player Component
-# Status: pending
+# Status: done
 # Dependencies: 1, 4
 # Priority: medium
 # Description: Develop a global audio player component for playback control.
@@ -11,19 +11,19 @@ Use React Native Track Player for background playback. Implement global state ma
 Test audio playback continuity across screens and background playback functionality.
 
 # Subtasks:
-## 1. Integrate React Native Track Player [pending]
+## 1. Integrate React Native Track Player [done]
 ### Dependencies: None
 ### Description: Set up and initialize the React Native Track Player library in the application
 ### Details:
 Install the react-native-track-player package, register the playback service in index.js, create a service.js file to handle background events, and implement the setupPlayer function to initialize the player with appropriate capabilities
 
-## 2. Implement Global State Management [pending]
+## 2. Implement Global State Management [done]
 ### Dependencies: 6.1
 ### Description: Create a global state solution to manage player state across components
 ### Details:
 Set up a context or state management solution (Redux/Context API) to track current song, playlist, playback status, and player controls that can be accessed from any component in the application
 
-## 3. Add Progress Tracking [pending]
+## 3. Add Progress Tracking [done]
 ### Dependencies: 6.1, 6.2
 ### Description: Implement functionality to track and display playback progress
 ### Details:
