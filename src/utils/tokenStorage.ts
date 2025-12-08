@@ -27,7 +27,7 @@ export const getToken = async (): Promise<string | null> => {
 
 export const removeToken = async (): Promise<void> => {
   try {
-    await Keychain.resetInternetCredentials(TOKEN_KEY);
+    await Keychain.resetInternetCredentials({ service: TOKEN_KEY });
   } catch (error) {
     console.error('Error removing token:', error);
     throw error;
@@ -58,7 +58,7 @@ export const getRefreshToken = async (): Promise<string | null> => {
 
 export const removeRefreshToken = async (): Promise<void> => {
   try {
-    await Keychain.resetInternetCredentials(REFRESH_TOKEN_KEY);
+    await Keychain.resetInternetCredentials({ service: REFRESH_TOKEN_KEY });
   } catch (error) {
     console.error('Error removing refresh token:', error);
     throw error;

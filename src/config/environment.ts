@@ -10,7 +10,7 @@ interface EnvironmentConfig {
 }
 
 const developmentConfig: EnvironmentConfig = {
-  API_BASE_URL: 'http://localhost:3001/v1',
+  API_BASE_URL: 'http://localhost:3001/v1',  // Correct port for backend
   API_TIMEOUT: 10000,
   APP_NAME: 'Audoji Dev',
   APP_VERSION: '1.0.0-dev',

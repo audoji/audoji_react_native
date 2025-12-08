@@ -7,9 +7,9 @@ jest.mock('../src/services/api', () => ({
   },
 }));
 
-jest.mock('../src/hooks/useAudioPlayer', () => ({
+jest.mock('../src/contexts/AudioPlayerContext', () => ({
   __esModule: true,
-  default: () => ({
+  useAudioPlayer: () => ({
     togglePlayback: jest.fn(),
     isTrackPlaying: jest.fn(),
     currentTrackId: null,
@@ -235,7 +235,7 @@ describe('LibraryScreen Functionality Tests', () => {
     });
 
     it('should handle audio playback state correctly', () => {
-      const useAudioPlayer = require('../src/hooks/useAudioPlayer').default;
+      const useAudioPlayer = require('../src/contexts/AudioPlayerContext').useAudioPlayer;
       const mockPlayer = useAudioPlayer();
 
       // Test initial state

@@ -13,6 +13,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator: React.FC = () => {
   const { isAuthenticated } = useAuth();
+  console.log('isAuthenticated', isAuthenticated);
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>

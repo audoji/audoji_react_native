@@ -1,48 +1,33 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import HomeScreen from '../screens/HomeScreen';
-import ProfileScreen from '../screens/ProfileScreen';
-import SettingsScreen from '../screens/SettingsScreen';
+import Icon from 'react-native-vector-icons/Ionicons';
+import LibraryScreen from '../screens/LibraryScreen';
+import FavoritesScreen from '../screens/FavoritesScreen';
+import SoundboardsScreen from '../screens/SoundboardsScreen';
 import AudioRecordingScreen from '../screens/AudioRecordingScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 
 export type MainTabParamList = {
-  Home: undefined;
+  Library: undefined;
+  Favorites: undefined;
+  Soundboards: undefined;
   Record: undefined;
-  Profile: undefined;
-  Settings: undefined;
 };
 
-export type HomeStackParamList = {
-  HomeMain: undefined;
-  AudioRecording: undefined;
+export type MainStackParamList = {
+  MainTabs: undefined;
+  Profile: undefined;
 };
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
-const HomeStack = createNativeStackNavigator<HomeStackParamList>();
+const Stack = createNativeStackNavigator<MainStackParamList>();
 
-const HomeStackNavigator: React.FC = () => {
-  return (
-    <HomeStack.Navigator>
-      <HomeStack.Screen 
-        name="HomeMain" 
-        component={HomeScreen} 
-        options={{ title: 'Audoji' }}
-      />
-      <HomeStack.Screen 
-        name="AudioRecording" 
-        component={AudioRecordingScreen} 
-        options={{ title: 'Record Audio' }}
-      />
-    </HomeStack.Navigator>
-  );
-};
-
-const MainNavigator: React.FC = () => {
+const MainTabs: React.FC = () => {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: '#6366f1',
+        tabBarActiveTintColor: '#ff6b35',
         tabBarInactiveTintColor: '#9ca3af',
         tabBarStyle: {
           backgroundColor: '#fff',
@@ -50,7 +35,7 @@ const MainNavigator: React.FC = () => {
           borderTopColor: '#e5e7eb',
         },
         headerStyle: {
-          backgroundColor: '#6366f1',
+          backgroundColor: '#ff6b35',
         },
         headerTintColor: '#fff',
         headerTitleStyle: {
@@ -59,12 +44,36 @@ const MainNavigator: React.FC = () => {
       }}
     >
       <Tab.Screen 
-        name="Home" 
-        component={HomeStackNavigator}
+        name="Library" 
+        component={LibraryScreen}
         options={{
           headerShown: false,
-          tabBarLabel: 'Home',
-          // TODO: Add icon when react-native-vector-icons is installed
+          tabBarLabel: 'Library',
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="library-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen 
+        name="Favorites" 
+        component={FavoritesScreen}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'Favorites',
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="heart-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen 
+        name="Soundboards" 
+        component={SoundboardsScreen}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'Soundboards',
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="disc-outline" size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen 
@@ -73,28 +82,39 @@ const MainNavigator: React.FC = () => {
         options={{
           tabBarLabel: 'Record',
           title: 'Record Audio',
-          // TODO: Add icon when react-native-vector-icons is installed
-        }}
-      />
-      <Tab.Screen 
-        name="Profile" 
-        component={ProfileScreen}
-        options={{
-          tabBarLabel: 'Profile',
-          title: 'Profile',
-          // TODO: Add icon when react-native-vector-icons is installed
-        }}
-      />
-      <Tab.Screen 
-        name="Settings" 
-        component={SettingsScreen}
-        options={{
-          tabBarLabel: 'Settings',
-          title: 'Settings',
-          // TODO: Add icon when react-native-vector-icons is installed
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="mic-outline" size={size} color={color} />
+          ),
         }}
       />
     </Tab.Navigator>
+  );
+};
+
+const MainNavigator: React.FC = () => {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: '#ff6b35',
+        },
+        headerTintColor: '#fff',
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+      }}
+    >
+      <Stack.Screen 
+        name="MainTabs" 
+        component={MainTabs}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen 
+        name="Profile" 
+        component={ProfileScreen}
+        options={{ title: 'Profile' }}
+      />
+    </Stack.Navigator>
   );
 };
 

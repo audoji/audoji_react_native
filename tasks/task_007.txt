@@ -1,6 +1,6 @@
 # Task ID: 7
 # Title: Implement Authentication Screens
-# Status: pending
+# Status: in-progress
 # Dependencies: 1, 2, 5
 # Priority: medium
 # Description: Develop authentication screens and integrate with backend.
@@ -11,31 +11,31 @@ Create onboarding, login, and signup screens. Connect to `/auth/*` endpoints for
 Test user registration, login, and password reset flows with various inputs.
 
 # Subtasks:
-## 1. Design Onboarding, Login, and Signup Screens [pending]
+## 1. Design Onboarding, Login, and Signup Screens [done]
 ### Dependencies: None
 ### Description: Create user interface designs for onboarding, login, and signup screens, ensuring a smooth and intuitive user experience.
 ### Details:
 Include wireframes and UI flows for each screen, considering error states and accessibility.
 
-## 2. Implement Backend Endpoints Integration [pending]
+## 2. Implement Backend Endpoints Integration [done]
 ### Dependencies: 7.1
 ### Description: Integrate the frontend screens with backend authentication and user management endpoints.
 ### Details:
 Handle API requests for login, signup, and user data retrieval, including error handling and loading states.
 
-## 3. Implement Password Reset Functionality [pending]
+## 3. Implement Password Reset Functionality [done]
 ### Dependencies: 7.2
 ### Description: Add password reset flow, including UI screens and backend integration for requesting and confirming password resets.
 ### Details:
 Ensure secure token handling and validation for password reset requests.
 
-## 4. Add Social Media Login Options [pending]
+## 4. Add Social Media Login Options [done]
 ### Dependencies: 7.2
 ### Description: Integrate third-party authentication providers (e.g., Google, Facebook) for social media login.
 ### Details:
 Implement OAuth flows, handle provider callbacks, and link social accounts to user profiles.
 
-## 6. Test All Authentication and Authorization Flows [pending]
+## 6. Test All Authentication and Authorization Flows [in-progress]
 ### Dependencies: 7.3, 7.4
 ### Description: Conduct comprehensive testing of all user flows, including onboarding, login, signup, password reset, social login, and MFA.
 ### Details:

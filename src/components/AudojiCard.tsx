@@ -17,11 +17,12 @@ export interface Audoji {
   title: string;
   artist: string;
   lyric?: string;
-  audoji_url: string;
-  cover_image?: string;
+  audojiUrl: string;
+  coverImage?: string;
   mood?: string;
   isFavorite?: boolean;
   isPlaying?: boolean;
+  link?: string;
 }
 
 interface AudojiCardProps {
@@ -48,14 +49,13 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
   const handleSharePress = () => {
     onShare(audoji);
   };
-
   return (
     <View style={styles.container}>
       {/* Cover Image */}
       <TouchableOpacity onPress={handlePlayPress} activeOpacity={0.8}>
         <View style={styles.imageContainer}>
-          {audoji.cover_image ? (
-            <Image source={{ uri: audoji.cover_image }} style={styles.image} />
+          {audoji.coverImage ? (
+            <Image source={{ uri: audoji.coverImage }} style={styles.image} />
           ) : (
             <View style={styles.placeholderImage}>
               <Icon name="musical-notes" size={32} color="#9ca3af" />

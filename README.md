@@ -1,4 +1,110 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Audoji React Native
+
+This is a React Native application for Audoji - Audio Emoji for Everyone.
+
+## Development
+
+### Mobile Development
+
+For iOS:
+```bash
+npm run ios
+```
+
+For Android:
+```bash
+npm run android
+```
+
+### Web Development 🌐
+
+This project now supports running in web browsers using React Native Web!
+
+To start the web development server:
+```bash
+npm run web
+```
+
+This will start a webpack dev server at `http://localhost:3000`
+
+To build for web production:
+```bash
+npm run web:build
+```
+
+#### Web Features & Limitations
+
+**✅ What works on web:**
+- Navigation (custom bottom tabs)
+- UI components and styling
+- Basic functionality
+- Search and filtering
+- Category tabs
+- Library screen with audoji browsing
+
+**⚠️ Web limitations:**
+- Audio recording (mocked for web)
+- Audio playback (mocked for web)
+- Native device features (camera, microphone)
+- Push notifications
+- Some React Native-specific animations
+
+#### Web Architecture
+
+The web version uses a simplified navigation system (`WebNavigator`) instead of React Navigation to avoid compatibility issues. This provides:
+
+- Custom bottom tab navigation
+- Smooth transitions between screens
+- Web-optimized performance
+- Consistent styling with the mobile app
+
+#### Troubleshooting
+
+If you encounter issues:
+
+1. **Port already in use**: Kill existing processes with `lsof -ti:3000 | xargs kill -9`
+2. **Module resolution errors**: Clear node_modules and reinstall: `rm -rf node_modules && npm install`
+3. **Build errors**: Check that all polyfills are properly configured in `src/utils/webPolyfills.js`
+
+### Mock Server
+
+To start the mock API server for development:
+```bash
+npm run mock-server
+```
+
+This will start a mock server at `http://localhost:3001` with sample audoji data.
+
+## Project Structure
+
+```
+src/
+├── components/          # Reusable UI components
+├── screens/            # Screen components
+├── navigation/         # Navigation setup (mobile + web)
+├── contexts/           # React contexts
+├── services/           # API services
+├── hooks/              # Custom hooks
+├── utils/              # Utility functions
+└── config/             # Configuration files
+```
+
+## Getting Started
+
+1. Install dependencies: `npm install`
+2. For mobile: `npm run ios` or `npm run android`
+3. For web: `npm run web`
+4. For API testing: `npm run mock-server`
+
+## Technologies Used
+
+- React Native
+- React Native Web (for web support)
+- TypeScript
+- React Navigation (mobile)
+- Custom Navigation (web)
+- React Native Vector Icons
+- Various React Native libraries with web polyfills
 
 # Getting Started
 
@@ -66,7 +172,7 @@ This is one way to run your app — you can also build it directly from Android 
 
 Now that you have successfully run the app, let's make changes!
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
 
 When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
 

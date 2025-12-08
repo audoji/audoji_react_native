@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -7,14 +7,27 @@ import {
   SafeAreaView,
   ActivityIndicator,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchBar from '../components/SearchBar';
 import CategoryTabs from '../components/CategoryTabs';
 import AudojiCard, { Audoji } from '../components/AudojiCard';
 import MiniAudioPlayer from '../components/MiniAudioPlayer';
-import { audojiService } from '../services/api';
+import { audojiService, favoriteService } from '../services/api';
 import { useAudioPlayer } from '../contexts/AudioPlayerContext';
+
+// Import navigation - webpack will alias to stubs on web
+import { useNavigation } from '@react-navigation/native';
+import { CompositeNavigationProp } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { MainTabParamList, MainStackParamList } from '../navigation/MainNavigator';
+
+type NavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainTabParamList, 'Library'>,
+  NativeStackNavigationProp<MainStackParamList>
+>;
 
 const CATEGORIES = [
   'All Audojis',
@@ -55,19 +68,37 @@ const LibraryScreen: React.FC = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   
+  // Navigation - returns null on web due to webpack alias
+  const navigation = useNavigation<NavigationProp>();
+  
   // Global audio player context
   const { state, playTrack, isTrackPlaying } = useAudioPlayer();
 
-  // Fetch audojis
+  // Refs to prevent duplicate calls
+  const fetchingRef = useRef(false);
+  const initialLoadRef = useRef(false);
+  const loadMoreRef = useRef(false);
+  const loadingRef = useRef(false);
+  const refreshingRef = useRef(false);
+
+  // Fetch audojis - stable callback that doesn't depend on state
   const fetchAudojis = useCallback(async (
     query: string = '',
     category: string = 'All Audojis',
     pageNum: number = 1,
     append: boolean = false
   ) => {
-    if (loading && !refreshing) return;
+    // Prevent duplicate calls
+    if (fetchingRef.current) {
+      return;
+    }
+    if (loadingRef.current && !refreshingRef.current) {
+      return;
+    }
 
     try {
+      fetchingRef.current = true;
+      loadingRef.current = true;
       setLoading(true);
 
       const params = {
@@ -78,19 +109,9 @@ const LibraryScreen: React.FC = () => {
       };
 
       const response = await audojiService.getAllAudojis(params);
-      
-      if (response.data) {
-        const newAudojis = response.data.map((audoji: any) => ({
-          id: audoji._id,
-          title: audoji.title,
-          artist: audoji.artist,
-          lyric: audoji.lyric,
-          audoji_url: audoji.audoji_url,
-          cover_image: audoji.cover_image,
-          mood: audoji.mood,
-          isFavorite: false, // This would come from user's favorites
-          isPlaying: isTrackPlaying(audoji._id),
-        }));
+
+      if (response.data && Array.isArray(response.data)) {
+        const newAudojis = response.data;
 
         if (append) {
           setAudojis(prev => [...prev, ...newAudojis]);
@@ -100,26 +121,38 @@ const LibraryScreen: React.FC = () => {
 
         setHasMore(newAudojis.length === 20);
         setPage(pageNum);
+      } else {
+        setHasMore(false);
       }
     } catch (error) {
       console.error('Error fetching audojis:', error);
     } finally {
+      loadingRef.current = false;
+      refreshingRef.current = false;
+      fetchingRef.current = false;
       setLoading(false);
       setRefreshing(false);
     }
-  }, [loading, refreshing, isTrackPlaying]);
+  }, []); // No dependencies - stable callback
 
   // Update playing state when audio player state changes
   useEffect(() => {
-    setAudojis(prev => prev.map(audoji => ({
-      ...audoji,
-      isPlaying: isTrackPlaying(audoji.id),
-    })));
+    setAudojis(prev => {
+      if (!Array.isArray(prev)) return prev;
+      return prev.map(audoji => ({
+        ...audoji,
+        isPlaying: isTrackPlaying(audoji.id),
+      }));
+    });
   }, [state.currentTrack, isTrackPlaying]);
 
-  // Initial load
+  // Initial load - only once
   useEffect(() => {
-    fetchAudojis();
+    if (!initialLoadRef.current) {
+      initialLoadRef.current = true;
+      fetchAudojis();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Handle search
@@ -138,27 +171,50 @@ const LibraryScreen: React.FC = () => {
 
   // Handle refresh
   const handleRefresh = useCallback(() => {
+    refreshingRef.current = true;
     setRefreshing(true);
     setPage(1);
     fetchAudojis(searchQuery, selectedCategory, 1, false);
   }, [searchQuery, selectedCategory, fetchAudojis]);
 
-  // Handle load more
+  // Handle load more - use refs to avoid dependency on state
   const handleLoadMore = useCallback(() => {
-    if (hasMore && !loading) {
-      const nextPage = page + 1;
-      fetchAudojis(searchQuery, selectedCategory, nextPage, true);
+    // Multiple guards to prevent duplicate calls
+    if (loadMoreRef.current) {
+      return;
     }
-  }, [hasMore, loading, page, searchQuery, selectedCategory, fetchAudojis]);
+
+    if (fetchingRef.current) {
+      return;
+    }
+
+    if (loadingRef.current) {
+      return;
+    }
+
+    if (!hasMore) {
+      return;
+    }
+
+    loadMoreRef.current = true;
+    const nextPage = page + 1;
+    
+    fetchAudojis(searchQuery, selectedCategory, nextPage, true).finally(() => {
+      // Add a small delay before allowing next load more to prevent rapid fire
+      setTimeout(() => {
+        loadMoreRef.current = false;
+      }, 500);
+    });
+  }, [hasMore, page, searchQuery, selectedCategory, fetchAudojis]);
 
   // Handle play/pause with global audio player
   const handlePlay = useCallback(async (audoji: Audoji) => {
     const audioTrack = {
       id: audoji.id,
-      url: audoji.audoji_url,
+      url: audoji.audojiUrl,
       title: audoji.title,
       artist: audoji.artist,
-      artwork: audoji.cover_image,
+      artwork: audoji.coverImage,
     };
     
     await playTrack(audioTrack);
@@ -167,40 +223,72 @@ const LibraryScreen: React.FC = () => {
   // Handle favorite
   const handleFavorite = useCallback(async (audoji: Audoji) => {
     try {
-      // Toggle favorite state optimistically
-      setAudojis(prev => prev.map(item => 
-        item.id === audoji.id 
-          ? { ...item, isFavorite: !item.isFavorite }
-          : item
-      ));
-
-      // Here you would call the API to update favorites
-      // await audojiService.toggleFavorite(audoji.id);
-      console.log('Toggled favorite for:', audoji.title);
+      if (audoji.isFavorite) {
+        // Remove from favorites
+        await favoriteService.removeFavorite(audoji.id);
+        // Update local state
+        setAudojis(prev => {
+          if (!Array.isArray(prev)) return prev;
+          return prev.map(item => 
+            item.id === audoji.id 
+              ? { ...item, isFavorite: false }
+              : item
+          );
+        });
+      } else {
+        // Add to favorites
+        await favoriteService.addFavorite(audoji.id);
+        // Update local state
+        setAudojis(prev => {
+          if (!Array.isArray(prev)) return prev;
+          return prev.map(item => 
+            item.id === audoji.id 
+              ? { ...item, isFavorite: true }
+              : item
+          );
+        });
+      }
     } catch (error) {
       console.error('Error toggling favorite:', error);
       // Revert optimistic update on error
-      setAudojis(prev => prev.map(item => 
-        item.id === audoji.id 
-          ? { ...item, isFavorite: !item.isFavorite }
-          : item
-      ));
+      setAudojis(prev => {
+        if (!Array.isArray(prev)) return prev;
+        return prev.map(item => 
+          item.id === audoji.id 
+            ? { ...item, isFavorite: audoji.isFavorite }
+            : item
+        );
+      });
     }
   }, []);
 
   // Handle share
   const handleShare = useCallback((audoji: Audoji) => {
     // Here you would implement sharing functionality
-    console.log('Sharing:', audoji.title);
   }, []);
 
-  // Render header
-  const renderHeader = () => (
+  // Handle navigate to profile
+  const handleNavigateToProfile = useCallback(() => {
+    if (!navigation) {
+      // On web, navigation is not available
+      return;
+    }
+    const parent = navigation.getParent();
+    if (parent) {
+      parent.navigate('Profile');
+    } else {
+      // Fallback: try direct navigation
+      (navigation as any).navigate('Profile');
+    }
+  }, [navigation]);
+
+  // Render header - memoized to prevent re-creation
+  const renderHeader = useCallback(() => (
     <View style={styles.header}>
       <View style={styles.headerTop}>
         <Text style={styles.logoText}>Audoji</Text>
-        <TouchableOpacity style={styles.settingsButton}>
-          <Icon name="settings-outline" size={24} color="#6b7280" />
+        <TouchableOpacity style={styles.settingsButton} onPress={handleNavigateToProfile}>
+          <Icon name="person-circle-outline" size={24} color="#6b7280" />
         </TouchableOpacity>
       </View>
       
@@ -221,10 +309,10 @@ const LibraryScreen: React.FC = () => {
         <Text style={styles.instructionText}>Tap on any Audoji to share!</Text>
       </View>
     </View>
-  );
+  ), [handleSearch, handleCategoryChange, selectedCategory, searchQuery, handleNavigateToProfile]);
 
-  // Render audoji item
-  const renderAudoji = ({ item, index }: { item: Audoji; index: number }) => (
+  // Render audoji item - memoized to prevent re-creation
+  const renderAudoji = useCallback(({ item, index }: { item: Audoji; index: number }) => (
     <View style={[styles.cardContainer, index % 2 === 1 && styles.cardContainerRight]}>
       <AudojiCard
         audoji={item}
@@ -233,20 +321,20 @@ const LibraryScreen: React.FC = () => {
         onShare={handleShare}
       />
     </View>
-  );
+  ), [handlePlay, handleFavorite, handleShare]);
 
-  // Render footer
-  const renderFooter = () => {
-    if (!loading || refreshing) return null;
+  // Render footer - memoized to prevent re-creation
+  const renderFooter = useCallback(() => {
+    if (!loading && !refreshing) return null;
     return (
       <View style={styles.footer}>
         <ActivityIndicator size="small" color="#ff6b35" />
       </View>
     );
-  };
+  }, [loading, refreshing]);
 
-  // Render empty state
-  const renderEmpty = () => {
+  // Render empty state - memoized to prevent re-creation
+  const renderEmpty = useCallback(() => {
     if (loading && !refreshing) return null;
     return (
       <View style={styles.emptyState}>
@@ -257,14 +345,23 @@ const LibraryScreen: React.FC = () => {
         </Text>
       </View>
     );
-  };
+  }, [loading, refreshing, searchQuery]);
+
+  // Stable key extractor
+  const keyExtractor = useCallback((item: Audoji) => item.id, []);
+
+  // Stable content container style
+  const contentContainerStyle = useMemo(() => [
+    styles.listContent,
+    state.currentTrack ? styles.listWithPlayer : undefined
+  ], [state.currentTrack]);
 
   return (
     <SafeAreaView style={styles.container}>
       <FlatList
         data={audojis}
         renderItem={renderAudoji}
-        keyExtractor={(item) => item.id}
+        keyExtractor={keyExtractor}
         ListHeaderComponent={renderHeader}
         ListFooterComponent={renderFooter}
         ListEmptyComponent={renderEmpty}
@@ -276,10 +373,11 @@ const LibraryScreen: React.FC = () => {
         numColumns={2}
         columnWrapperStyle={styles.row}
         style={styles.list}
-        contentContainerStyle={[
-          styles.listContent,
-          state.currentTrack ? styles.listWithPlayer : undefined
-        ]}
+        contentContainerStyle={contentContainerStyle}
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={10}
+        windowSize={10}
+        initialNumToRender={10}
       />
       
       {/* Global mini audio player */}

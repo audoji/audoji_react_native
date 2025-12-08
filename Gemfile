@@ -6,6 +6,7 @@ ruby ">= 2.6.10"
 # Exclude problematic versions of cocoapods and activesupport that causes build failures.
 gem 'cocoapods', '>= 1.13', '!= 1.15.0', '!= 1.15.1'
 gem 'activesupport', '>= 6.1.7.5', '!= 7.1.0'
+# Downgrade xcodeproj to avoid Ruby 3.4 kconv issue (we converted PBXFileSystemSynchronizedRootGroup to PBXGroup)
 gem 'xcodeproj', '< 1.26.0'
 gem 'concurrent-ruby', '< 1.3.4'
 
@@ -14,3 +15,7 @@ gem 'bigdecimal'
 gem 'logger'
 gem 'benchmark'
 gem 'mutex_m'
+# Force CFPropertyList 3.0.7 to avoid kconv dependency (Ruby 3.4 removed kconv)
+gem 'CFPropertyList', '~> 3.0.7'
+gem 'nkf'
+gem 'base64'

@@ -10,7 +10,12 @@ import {
   Switch,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../contexts/AuthContext';
+import { AuthStackParamList } from '../navigation/AuthNavigator';
+import SocialLoginButton from '../components/SocialLoginButton';
+
+type RegisterScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 
 const RegisterScreen: React.FC = () => {
   const [userName, setUserName] = useState('');
@@ -19,8 +24,9 @@ const RegisterScreen: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const navigation = useNavigation();
-  const { register } = useAuth();
+  const [socialLoading, setSocialLoading] = useState(false);
+  const navigation = useNavigation<RegisterScreenNavigationProp>();
+  const { register, signInWithGoogle } = useAuth();
 
   const handleRegister = async () => {
     if (!userName || !email || !password || !confirmPassword) {
@@ -60,14 +66,39 @@ const RegisterScreen: React.FC = () => {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setSocialLoading(true);
+    try {
+      await signInWithGoogle();
+      // Navigation will be handled by AppNavigator based on auth state
+    } catch (error: any) {
+      Alert.alert('Google Sign-In Failed', error.message || 'An error occurred');
+    } finally {
+      setSocialLoading(false);
+    }
+  };
+
   const navigateToLogin = () => {
-    navigation.navigate('Login' as never);
+    navigation.navigate('Login');
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Create Account</Text>
       <Text style={styles.subtitle}>Sign up to get started</Text>
+
+      <SocialLoginButton
+        provider="google"
+        onPress={handleGoogleSignIn}
+        loading={socialLoading}
+        disabled={loading}
+      />
+
+      <View style={styles.divider}>
+        <View style={styles.dividerLine} />
+        <Text style={styles.dividerText}>or</Text>
+        <View style={styles.dividerLine} />
+      </View>
 
       <TextInput
         style={styles.input}
@@ -119,7 +150,7 @@ const RegisterScreen: React.FC = () => {
       <TouchableOpacity
         style={[styles.button, loading && styles.buttonDisabled]}
         onPress={handleRegister}
-        disabled={loading}
+        disabled={loading || socialLoading}
       >
         {loading ? (
           <ActivityIndicator color="#fff" />
@@ -196,6 +227,21 @@ const styles = StyleSheet.create({
   },
   linkText: {
     color: '#6366f1',
+    fontSize: 14,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 24,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#d1d5db',
+  },
+  dividerText: {
+    marginHorizontal: 16,
+    color: '#6b7280',
     fontSize: 14,
   },
 });

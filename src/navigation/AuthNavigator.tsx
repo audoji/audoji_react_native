@@ -2,12 +2,14 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
-import TestAuthScreen from '../screens/TestAuthScreen';
+import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
+import ResetPasswordScreen from '../screens/ResetPasswordScreen';
 
 export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
-  TestAuth: undefined;
+  ForgotPassword: undefined;
+  ResetPassword: { email: string };
 };
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
@@ -15,7 +17,7 @@ const Stack = createNativeStackNavigator<AuthStackParamList>();
 const AuthNavigator: React.FC = () => {
   return (
     <Stack.Navigator
-      initialRouteName="TestAuth"
+      initialRouteName="Login"
       screenOptions={{
         headerStyle: {
           backgroundColor: '#6366f1',
@@ -27,11 +29,6 @@ const AuthNavigator: React.FC = () => {
       }}
     >
       <Stack.Screen 
-        name="TestAuth" 
-        component={TestAuthScreen} 
-        options={{ title: 'Test Authentication' }}
-      />
-      <Stack.Screen 
         name="Login" 
         component={LoginScreen} 
         options={{ title: 'Login' }}
@@ -40,6 +37,16 @@ const AuthNavigator: React.FC = () => {
         name="Register" 
         component={RegisterScreen} 
         options={{ title: 'Register' }}
+      />
+      <Stack.Screen 
+        name="ForgotPassword" 
+        component={ForgotPasswordScreen} 
+        options={{ title: 'Forgot Password' }}
+      />
+      <Stack.Screen 
+        name="ResetPassword" 
+        component={ResetPasswordScreen} 
+        options={{ title: 'Reset Password' }}
       />
     </Stack.Navigator>
   );

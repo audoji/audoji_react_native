@@ -9,14 +9,20 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../contexts/AuthContext';
+import { AuthStackParamList } from '../navigation/AuthNavigator';
+import SocialLoginButton from '../components/SocialLoginButton';
+
+type LoginScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 
 const LoginScreen: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigation = useNavigation();
-  const { login } = useAuth();
+  const [socialLoading, setSocialLoading] = useState(false);
+  const navigation = useNavigation<LoginScreenNavigationProp>();
+  const { login, signInWithGoogle } = useAuth();
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -35,12 +41,24 @@ const LoginScreen: React.FC = () => {
     }
   };
 
-  const navigateToRegister = () => {
-    navigation.navigate('Register' as never);
+  const handleGoogleSignIn = async () => {
+    setSocialLoading(true);
+    try {
+      await signInWithGoogle();
+      // Navigation will be handled by AppNavigator based on auth state
+    } catch (error: any) {
+      Alert.alert('Google Sign-In Failed', error.message || 'An error occurred');
+    } finally {
+      setSocialLoading(false);
+    }
   };
 
-  const navigateToTestAuth = () => {
-    navigation.navigate('TestAuth' as never);
+  const navigateToRegister = () => {
+    navigation.navigate('Register');
+  };
+
+  const navigateToForgotPassword = () => {
+    navigation.navigate('ForgotPassword');
   };
 
   return (
@@ -69,7 +87,7 @@ const LoginScreen: React.FC = () => {
       <TouchableOpacity
         style={[styles.button, loading && styles.buttonDisabled]}
         onPress={handleLogin}
-        disabled={loading}
+        disabled={loading || socialLoading}
       >
         {loading ? (
           <ActivityIndicator color="#fff" />
@@ -78,12 +96,25 @@ const LoginScreen: React.FC = () => {
         )}
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.linkButton} onPress={navigateToRegister}>
-        <Text style={styles.linkText}>Don't have an account? Sign up</Text>
+      <TouchableOpacity style={styles.linkButton} onPress={navigateToForgotPassword}>
+        <Text style={styles.linkText}>Forgot your password?</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.linkButton} onPress={navigateToTestAuth}>
-        <Text style={styles.linkText}>Go to Test Auth</Text>
+      <View style={styles.divider}>
+        <View style={styles.dividerLine} />
+        <Text style={styles.dividerText}>or</Text>
+        <View style={styles.dividerLine} />
+      </View>
+
+      <SocialLoginButton
+        provider="google"
+        onPress={handleGoogleSignIn}
+        loading={socialLoading}
+        disabled={loading}
+      />
+
+      <TouchableOpacity style={styles.linkButton} onPress={navigateToRegister}>
+        <Text style={styles.linkText}>Don't have an account? Sign up</Text>
       </TouchableOpacity>
     </View>
   );
@@ -139,6 +170,21 @@ const styles = StyleSheet.create({
   },
   linkText: {
     color: '#6366f1',
+    fontSize: 14,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 24,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#d1d5db',
+  },
+  dividerText: {
+    marginHorizontal: 16,
+    color: '#6b7280',
     fontSize: 14,
   },
 });

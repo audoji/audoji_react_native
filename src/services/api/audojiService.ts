@@ -1,20 +1,21 @@
 import apiClient from './client';
 
 export interface Audoji {
-  _id: string;
+  id: string;
   title: string;
   artist: string;
-  cover_image: string;
-  audoji_url: string;
-  mood: string[];
+  coverImage: string;
+  audojiUrl: string;
+  mood: string;
   lyric: string;
-  songId: string;
-  generatedAudojiId: string;
-  spotify_url?: string;
-  personal_message?: string;
-  direct_link?: string;
-  link_content?: string;
-  createdBy: string;
+  link?: string;
+  spotifyUrl?: string;
+  personalMessage?: string;
+  owner?: {
+    _id: string;
+    name: string;
+    email: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -22,25 +23,27 @@ export interface Audoji {
 export interface CreateAudojiRequest {
   title: string;
   artist: string;
-  cover_image: string;
-  audoji_url: string;
-  mood: string[];
+  coverImage: string;
+  audojiUrl: string;
+  mood: string;
   lyric: string;
-  songId: string;
-  generatedAudojiId: string;
-  spotify_url?: string;
-  personal_message?: string;
-  direct_link?: string;
-  link_content?: string;
+  link?: string;
+  spotifyUrl?: string;
+  personalMessage?: string;
+}
+
+interface PaginationDirection {
+  page: number;
+  limit: number;
 }
 
 export interface AudojiListResponse {
   data: Audoji[];
+  totalCount?: number;
+  count?: number;
   pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
+    next?: PaginationDirection;
+    prev?: PaginationDirection;
   };
 }
 
@@ -63,8 +66,9 @@ class AudojiService {
       if (params.limit) queryParams.append('limit', params.limit.toString());
       if (params.mood) queryParams.append('mood', params.mood);
 
-      const response = await apiClient.get(`/soundboard/all-audojis?${queryParams.toString()}`);
-      return response.data;
+      const response = await apiClient.get(`/audoji?${queryParams.toString()}`);
+
+      return response.data.data;
     } catch (error) {
       throw error;
     }
@@ -79,7 +83,7 @@ class AudojiService {
       if (params.limit) queryParams.append('limit', params.limit.toString());
 
       const response = await apiClient.get(`/soundboard/my-audojis?${queryParams.toString()}`);
-      return response.data;
+      return response.data.data;
     } catch (error) {
       throw error;
     }
