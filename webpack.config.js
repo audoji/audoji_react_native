@@ -69,7 +69,6 @@ module.exports = (env, argv) => {
       'react-native-audio-recorder-player': path.resolve(__dirname, 'src/utils/webPolyfills.js'),
       'react-native-permissions': path.resolve(__dirname, 'src/utils/webPolyfills.js'),
       '@react-native-async-storage/async-storage': path.resolve(__dirname, 'src/utils/webPolyfills.js'),
-      '@react-native-google-signin/google-signin': path.resolve(__dirname, 'src/utils/webPolyfills.js'),
       'react-native-keychain': path.resolve(__dirname, 'src/utils/webPolyfills.js'),
       'react-native-config': path.resolve(__dirname, 'src/utils/webPolyfills.js'),
       './App': path.resolve(__dirname, 'App.web.tsx'),

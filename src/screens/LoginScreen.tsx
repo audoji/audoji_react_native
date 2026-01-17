@@ -5,24 +5,41 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   Alert,
+  ImageBackground,
+  Image,
+  SafeAreaView,
+  StatusBar,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
-import SocialLoginButton from '../components/SocialLoginButton';
+import GradientButton from '../components/GradientButton';
 
 type LoginScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
+
+const palette = {
+  primaryStart: '#F93E30',
+  primaryEnd: '#B748FF',
+  surface: 'rgba(255, 255, 255, 0.08)',
+  border: 'rgba(255, 255, 255, 0.14)',
+  card: 'rgba(22, 22, 24, 0.94)',
+  textPrimary: '#F2F2F2',
+  textMuted: '#BCBCBC',
+};
+
+const backgroundImage = require('../assets/images/LoadScreen-1920px-1.jpg');
+const logoImage = require('../assets/images/Audoji-PrimaryLogo-1col-KO200w.png');
 
 const LoginScreen: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [socialLoading, setSocialLoading] = useState(false);
   const navigation = useNavigation<LoginScreenNavigationProp>();
-  const { login, signInWithGoogle } = useAuth();
+  const { login } = useAuth();
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -41,18 +58,6 @@ const LoginScreen: React.FC = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setSocialLoading(true);
-    try {
-      await signInWithGoogle();
-      // Navigation will be handled by AppNavigator based on auth state
-    } catch (error: any) {
-      Alert.alert('Google Sign-In Failed', error.message || 'An error occurred');
-    } finally {
-      setSocialLoading(false);
-    }
-  };
-
   const navigateToRegister = () => {
     navigation.navigate('Register');
   };
@@ -62,130 +67,130 @@ const LoginScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome Back</Text>
-      <Text style={styles.subtitle}>Sign in to your account</Text>
+    <ImageBackground source={backgroundImage} style={styles.background} resizeMode="cover">
+      <StatusBar barStyle="light-content" />
+      <View style={styles.overlay} />
+      <SafeAreaView style={styles.safeArea}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.content}>
+            <View style={styles.logoContainer}>
+              <Image source={logoImage} style={styles.logo} resizeMode="contain" />
+            </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
+            <View style={styles.card}>
+              <TextInput
+                style={styles.input}
+                placeholder="Email"
+                placeholderTextColor={palette.textMuted}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                selectionColor={palette.primaryEnd}
+              />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
+              <TextInput
+                style={styles.input}
+                placeholder="Password"
+                placeholderTextColor={palette.textMuted}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                selectionColor={palette.primaryEnd}
+              />
 
-      <TouchableOpacity
-        style={[styles.button, loading && styles.buttonDisabled]}
-        onPress={handleLogin}
-        disabled={loading || socialLoading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Sign In</Text>
-        )}
-      </TouchableOpacity>
+              <GradientButton
+                title="Sign In"
+                onPress={handleLogin}
+                loading={loading}
+                gradientColors={[palette.primaryStart, palette.primaryEnd]}
+              />
 
-      <TouchableOpacity style={styles.linkButton} onPress={navigateToForgotPassword}>
-        <Text style={styles.linkText}>Forgot your password?</Text>
-      </TouchableOpacity>
+              <TouchableOpacity style={styles.linkButton} onPress={navigateToForgotPassword}>
+                <Text style={styles.linkText}>Forgot your password?</Text>
+              </TouchableOpacity>
 
-      <View style={styles.divider}>
-        <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>or</Text>
-        <View style={styles.dividerLine} />
-      </View>
-
-      <SocialLoginButton
-        provider="google"
-        onPress={handleGoogleSignIn}
-        loading={socialLoading}
-        disabled={loading}
-      />
-
-      <TouchableOpacity style={styles.linkButton} onPress={navigateToRegister}>
-        <Text style={styles.linkText}>Don't have an account? Sign up</Text>
-      </TouchableOpacity>
-    </View>
+              <TouchableOpacity style={styles.secondaryLinkButton} onPress={navigateToRegister}>
+                <Text style={styles.secondaryLinkText}>Don't have an account? Sign up</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  background: {
+    flex: 1,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(6, 6, 8, 0.55)',
+  },
+  safeArea: {
+    flex: 1,
+  },
+  flex: {
+    flex: 1,
+  },
+  content: {
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
-    backgroundColor: '#fff',
   },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 8,
-    color: '#1f2937',
+  logoContainer: {
+    alignItems: 'center',
+    marginBottom: 16,
   },
-  subtitle: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 32,
-    color: '#6b7280',
+  logo: {
+    height: 54,
+    width: 200,
+  },
+  card: {
+    backgroundColor: palette.card,
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: palette.border,
+    shadowColor: '#000',
+    shadowOpacity: 0.32,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 10,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
+    borderColor: palette.border,
+    borderRadius: 12,
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 14,
     fontSize: 16,
-    backgroundColor: '#f9fafb',
-  },
-  button: {
-    backgroundColor: '#6366f1',
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    backgroundColor: palette.surface,
+    color: palette.textPrimary,
   },
   linkButton: {
-    marginTop: 16,
+    marginTop: 14,
     alignItems: 'center',
   },
   linkText: {
-    color: '#6366f1',
+    color: palette.textPrimary,
     fontSize: 14,
+    fontWeight: '600',
   },
-  divider: {
-    flexDirection: 'row',
+  secondaryLinkButton: {
+    marginTop: 18,
     alignItems: 'center',
-    marginVertical: 24,
   },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#d1d5db',
-  },
-  dividerText: {
-    marginHorizontal: 16,
-    color: '#6b7280',
+  secondaryLinkText: {
+    color: palette.primaryStart,
     fontSize: 14,
+    fontWeight: '700',
   },
 });
 

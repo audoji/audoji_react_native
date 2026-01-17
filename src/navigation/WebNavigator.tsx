@@ -6,9 +6,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import LibraryScreen from '../screens/LibraryScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
 import SoundboardsScreen from '../screens/SoundboardsScreen';
-import AudioRecordingScreen from '../screens/AudioRecordingScreen';
 
-type TabName = 'Library' | 'Favorites' | 'Soundboards' | 'Record';
+type TabName = 'Library' | 'Favorites' | 'Soundboards';
 
 interface Tab {
   name: TabName;
@@ -21,7 +20,6 @@ const tabs: Tab[] = [
   { name: 'Library', icon: 'library-outline', component: LibraryScreen, label: 'Library' },
   { name: 'Favorites', icon: 'heart-outline', component: FavoritesScreen, label: 'Favorites' },
   { name: 'Soundboards', icon: 'disc-outline', component: SoundboardsScreen, label: 'Soundboards' },
-  { name: 'Record', icon: 'mic-outline', component: AudioRecordingScreen, label: 'Record' },
 ];
 
 const WebNavigator: React.FC = () => {

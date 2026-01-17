@@ -5,17 +5,35 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   Alert,
   Switch,
+  ImageBackground,
+  Image,
+  SafeAreaView,
+  StatusBar,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
-import SocialLoginButton from '../components/SocialLoginButton';
+import GradientButton from '../components/GradientButton';
 
 type RegisterScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
+
+const palette = {
+  primaryStart: '#F93E30',
+  primaryEnd: '#B748FF',
+  surface: 'rgba(255, 255, 255, 0.08)',
+  border: 'rgba(255, 255, 255, 0.14)',
+  card: 'rgba(22, 22, 24, 0.94)',
+  textPrimary: '#F2F2F2',
+  textMuted: '#BCBCBC',
+};
+
+const backgroundImage = require('../assets/images/LoadScreen-1920px-1.jpg');
+const logoImage = require('../assets/images/Audoji-PrimaryLogo-1col-KO200w.png');
 
 const RegisterScreen: React.FC = () => {
   const [userName, setUserName] = useState('');
@@ -24,9 +42,8 @@ const RegisterScreen: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [socialLoading, setSocialLoading] = useState(false);
   const navigation = useNavigation<RegisterScreenNavigationProp>();
-  const { register, signInWithGoogle } = useAuth();
+  const { register } = useAuth();
 
   const handleRegister = async () => {
     if (!userName || !email || !password || !confirmPassword) {
@@ -66,183 +83,167 @@ const RegisterScreen: React.FC = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setSocialLoading(true);
-    try {
-      await signInWithGoogle();
-      // Navigation will be handled by AppNavigator based on auth state
-    } catch (error: any) {
-      Alert.alert('Google Sign-In Failed', error.message || 'An error occurred');
-    } finally {
-      setSocialLoading(false);
-    }
-  };
-
   const navigateToLogin = () => {
     navigation.navigate('Login');
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Create Account</Text>
-      <Text style={styles.subtitle}>Sign up to get started</Text>
+    <ImageBackground source={backgroundImage} style={styles.background} resizeMode="cover">
+      <StatusBar barStyle="light-content" />
+      <View style={styles.overlay} />
+      <SafeAreaView style={styles.safeArea}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.content}>
+            <View style={styles.logoContainer}>
+              <Image source={logoImage} style={styles.logo} resizeMode="contain" />
+            </View>
 
-      <SocialLoginButton
-        provider="google"
-        onPress={handleGoogleSignIn}
-        loading={socialLoading}
-        disabled={loading}
-      />
+            <View style={styles.card}>
+              <TextInput
+                style={styles.input}
+                placeholder="Username"
+                placeholderTextColor={palette.textMuted}
+                value={userName}
+                onChangeText={setUserName}
+                autoCapitalize="none"
+                autoCorrect={false}
+                selectionColor={palette.primaryEnd}
+              />
 
-      <View style={styles.divider}>
-        <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>or</Text>
-        <View style={styles.dividerLine} />
-      </View>
+              <TextInput
+                style={styles.input}
+                placeholder="Email"
+                placeholderTextColor={palette.textMuted}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                selectionColor={palette.primaryEnd}
+              />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Username"
-        value={userName}
-        onChangeText={setUserName}
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
+              <TextInput
+                style={styles.input}
+                placeholder="Password"
+                placeholderTextColor={palette.textMuted}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                selectionColor={palette.primaryEnd}
+              />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
+              <TextInput
+                style={styles.input}
+                placeholder="Confirm Password"
+                placeholderTextColor={palette.textMuted}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry
+                selectionColor={palette.primaryEnd}
+              />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
+              <View style={styles.termsContainer}>
+                <Switch
+                  value={termsAccepted}
+                  onValueChange={setTermsAccepted}
+                  trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: palette.primaryEnd }}
+                  thumbColor={termsAccepted ? '#fff' : '#f4f3f4'}
+                />
+                <Text style={styles.termsText}>
+                  I accept the Terms of Service and Privacy Policy
+                </Text>
+              </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Confirm Password"
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-        secureTextEntry
-      />
+              <GradientButton
+                title="Create Account"
+                onPress={handleRegister}
+                loading={loading}
+                gradientColors={[palette.primaryStart, palette.primaryEnd]}
+              />
 
-      <View style={styles.termsContainer}>
-        <Switch
-          value={termsAccepted}
-          onValueChange={setTermsAccepted}
-          trackColor={{ false: '#d1d5db', true: '#6366f1' }}
-          thumbColor={termsAccepted ? '#fff' : '#f4f3f4'}
-        />
-        <Text style={styles.termsText}>
-          I accept the Terms of Service and Privacy Policy
-        </Text>
-      </View>
-
-      <TouchableOpacity
-        style={[styles.button, loading && styles.buttonDisabled]}
-        onPress={handleRegister}
-        disabled={loading || socialLoading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Create Account</Text>
-        )}
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.linkButton} onPress={navigateToLogin}>
-        <Text style={styles.linkText}>Already have an account? Sign in</Text>
-      </TouchableOpacity>
-    </View>
+              <TouchableOpacity style={styles.linkButton} onPress={navigateToLogin}>
+                <Text style={styles.linkText}>Already have an account? Sign in</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  background: {
+    flex: 1,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(6, 6, 8, 0.55)',
+  },
+  safeArea: {
+    flex: 1,
+  },
+  flex: {
+    flex: 1,
+  },
+  content: {
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
-    backgroundColor: '#fff',
   },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 8,
-    color: '#1f2937',
+  logoContainer: {
+    alignItems: 'center',
+    marginBottom: 16,
   },
-  subtitle: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 32,
-    color: '#6b7280',
+  logo: {
+    height: 54,
+    width: 200,
+  },
+  card: {
+    backgroundColor: palette.card,
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: palette.border,
+    shadowColor: '#000',
+    shadowOpacity: 0.32,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 10,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
+    borderColor: palette.border,
+    borderRadius: 12,
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 14,
     fontSize: 16,
-    backgroundColor: '#f9fafb',
+    backgroundColor: palette.surface,
+    color: palette.textPrimary,
   },
   termsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 24,
+    marginTop: 8,
+    marginBottom: 8,
   },
   termsText: {
     marginLeft: 12,
     fontSize: 14,
-    color: '#6b7280',
+    color: palette.textPrimary,
     flex: 1,
   },
-  button: {
-    backgroundColor: '#6366f1',
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
   linkButton: {
-    marginTop: 16,
+    marginTop: 14,
     alignItems: 'center',
   },
   linkText: {
-    color: '#6366f1',
+    color: palette.primaryStart,
     fontSize: 14,
-  },
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 24,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#d1d5db',
-  },
-  dividerText: {
-    marginHorizontal: 16,
-    color: '#6b7280',
-    fontSize: 14,
+    fontWeight: '700',
   },
 });
 

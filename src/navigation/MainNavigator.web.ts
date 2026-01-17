@@ -5,7 +5,6 @@ export type MainTabParamList = {
   Library: undefined;
   Favorites: undefined;
   Soundboards: undefined;
-  Record: undefined;
 };
 
 export type MainStackParamList = {

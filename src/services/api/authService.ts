@@ -19,6 +19,8 @@ export interface RegisterRequest {
 export interface User {
   id: string;
   userName: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone_number?: string;
   year_of_birth?: number;

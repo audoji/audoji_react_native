@@ -64,34 +64,6 @@ if (typeof window !== 'undefined') {
     multiRemove: (keys) => Promise.resolve(keys.forEach(key => localStorage.removeItem(key))),
   };
 
-  // Mock Google Sign-In for web
-  const mockGoogleSignIn = {
-    GoogleSignin: {
-      configure: () => {},
-      hasPlayServices: () => Promise.resolve(true),
-      signIn: () => Promise.resolve({
-        user: {
-          id: 'mock-user-id',
-          name: 'Mock User',
-          email: 'mock@example.com',
-          photo: null,
-        },
-        idToken: 'mock-id-token',
-        accessToken: 'mock-access-token',
-      }),
-      signInSilently: () => Promise.resolve(null),
-      signOut: () => Promise.resolve(),
-      revokeAccess: () => Promise.resolve(),
-      isSignedIn: () => Promise.resolve(false),
-      getCurrentUser: () => Promise.resolve(null),
-    },
-    statusCodes: {
-      SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
-      IN_PROGRESS: 'IN_PROGRESS',
-      PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
-    },
-  };
-
   // Mock Keychain for web - uses localStorage to persist tokens
   const mockKeychain = {
     setInternetCredentials: (server, username, password) => {
@@ -182,33 +154,6 @@ if (typeof window !== 'undefined') {
 
 // Export mocks for webpack aliases
 // AsyncStorage is exported as named exports below, not as default
-
-// Google Sign-In export
-export const GoogleSignin = {
-  configure: () => {},
-  hasPlayServices: () => Promise.resolve(true),
-  signIn: () => Promise.resolve({
-    user: {
-      id: 'mock-user-id',
-      name: 'Mock User',
-      email: 'mock@example.com',
-      photo: null,
-    },
-    idToken: 'mock-id-token',
-    accessToken: 'mock-access-token',
-  }),
-  signInSilently: () => Promise.resolve(null),
-  signOut: () => Promise.resolve(),
-  revokeAccess: () => Promise.resolve(),
-  isSignedIn: () => Promise.resolve(false),
-  getCurrentUser: () => Promise.resolve(null),
-};
-
-export const statusCodes = {
-  SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
-  IN_PROGRESS: 'IN_PROGRESS',
-  PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
-};
 
 // Keychain export - uses localStorage for web
 export const setInternetCredentials = (server, username, password) => {

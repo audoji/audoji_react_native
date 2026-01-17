@@ -8,6 +8,7 @@ import {
   Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { theme } from '../config/theme';
 
 const { width } = Dimensions.get('window');
 const cardWidth = (width - 48) / 2; // 2 columns with 16px margins and 16px gap
@@ -58,7 +59,7 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
             <Image source={{ uri: audoji.coverImage }} style={styles.image} />
           ) : (
             <View style={styles.placeholderImage}>
-              <Icon name="musical-notes" size={32} color="#9ca3af" />
+              <Icon name="musical-notes" size={32} color={theme.colors.text.muted} />
             </View>
           )}
           
@@ -74,7 +75,7 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
           </View>
           
           {/* Mood badge */}
-          {audoji.mood && (
+          {audoji.mood && typeof audoji.mood === 'string' && audoji.mood.trim().length > 0 && (
             <View style={styles.moodBadge}>
               <Text style={styles.moodText}>{audoji.mood}</Text>
             </View>
@@ -85,10 +86,10 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
       {/* Content */}
       <View style={styles.content}>
         <Text style={styles.title} numberOfLines={2}>
-          {audoji.title}
+          {audoji.title || ''}
         </Text>
         <Text style={styles.artist} numberOfLines={1}>
-          {audoji.artist}
+          {audoji.artist || ''}
         </Text>
         
         {audoji.lyric && (
@@ -108,7 +109,7 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
           <Icon 
             name={audoji.isFavorite ? 'heart' : 'heart-outline'} 
             size={20} 
-            color={audoji.isFavorite ? '#ff6b35' : '#9ca3af'} 
+            color={audoji.isFavorite ? theme.colors.primary[50] : theme.colors.text.secondary} 
           />
         </TouchableOpacity>
         
@@ -117,7 +118,7 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
           style={styles.actionButton}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Icon name="share-outline" size={20} color="#9ca3af" />
+          <Icon name="share-outline" size={20} color={theme.colors.text.secondary} />
         </TouchableOpacity>
       </View>
     </View>
@@ -127,16 +128,18 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: cardWidth,
-    backgroundColor: '#ffffff',
+    backgroundColor: theme.colors.background.card,
     borderRadius: 12,
     marginBottom: 16,
+    borderWidth: 1,
+    borderColor: theme.colors.background.border,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
     elevation: 5,
   },
   imageContainer: {
@@ -155,7 +158,7 @@ const styles = StyleSheet.create({
   placeholderImage: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#f3f4f6',
+    backgroundColor: theme.colors.background.secondary,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -173,7 +176,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(255, 107, 53, 0.9)',
+    backgroundColor: theme.colors.primary[50],
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -198,18 +201,18 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: theme.colors.text.primary,
     marginBottom: 4,
     lineHeight: 18,
   },
   artist: {
     fontSize: 12,
-    color: '#6b7280',
+    color: theme.colors.text.secondary,
     marginBottom: 6,
   },
   lyric: {
     fontSize: 11,
-    color: '#9ca3af',
+    color: theme.colors.text.muted,
     fontStyle: 'italic',
     lineHeight: 14,
   },

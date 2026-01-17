@@ -8,12 +8,14 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import ScreenHeader from '../components/ScreenHeader';
 import SearchBar from '../components/SearchBar';
 import AudojiCard, { Audoji } from '../components/AudojiCard';
 import MiniAudioPlayer from '../components/MiniAudioPlayer';
 import { favoriteService } from '../services/api';
 import { useAudioPlayer } from '../contexts/AudioPlayerContext';
 import { useAuth } from '../contexts/AuthContext';
+import { theme } from '../config/theme';
 
 const FavoritesScreen: React.FC = () => {
   const [audojis, setAudojis] = useState<Audoji[]>([]);
@@ -55,14 +57,17 @@ const FavoritesScreen: React.FC = () => {
       const favorites = await favoriteService.getFavorites();
       
       // Map favorites to audojis (extract audoji from each favorite)
-      const mappedAudojis: Audoji[] = favorites.map((favorite) => {
-        const audoji = favorite.audoji as any; // Backend returns _id
-        return {
-          ...audoji,
-          id: audoji._id || audoji.id,
-          isFavorite: true, // All items in favorites are favorited
-        };
-      });
+      // Filter out any favorites where the audoji was deleted (null)
+      const mappedAudojis: Audoji[] = favorites
+        .filter((favorite) => favorite.audoji != null) // Filter out null/undefined audojis
+        .map((favorite) => {
+          const audoji = favorite.audoji as any; // Backend returns _id
+          return {
+            ...audoji,
+            id: audoji._id || audoji.id,
+            isFavorite: true, // All items in favorites are favorited
+          };
+        });
 
       setAllAudojis(mappedAudojis);
       // Apply search filter if any
@@ -185,13 +190,9 @@ const FavoritesScreen: React.FC = () => {
     // Implement sharing functionality
   }, []);
 
-  // Render header
-  const renderHeader = useCallback(() => (
-    <View style={styles.header}>
-      <View style={styles.headerTop}>
-        <Text style={styles.logoText}>Favorites</Text>
-      </View>
-      
+  // Render list header (search)
+  const renderListHeader = useCallback(() => (
+    <View style={styles.listHeader}>
       <SearchBar
         placeholder="Search favorites"
         onSearch={handleSearch}
@@ -217,7 +218,7 @@ const FavoritesScreen: React.FC = () => {
     if (!loading && !refreshing) return null;
     return (
       <View style={styles.footer}>
-        <ActivityIndicator size="small" color="#ff6b35" />
+        <ActivityIndicator size="small" color={theme.colors.primary[50]} />
       </View>
     );
   }, [loading, refreshing]);
@@ -227,7 +228,7 @@ const FavoritesScreen: React.FC = () => {
     if (loading && !refreshing) return null;
     return (
       <View style={styles.emptyState}>
-        <Icon name="heart-outline" size={64} color="#d1d5db" />
+        <Icon name="heart-outline" size={64} color={theme.colors.gray[100]} />
         <Text style={styles.emptyTitle}>
           {!isAuthenticated ? 'Please Sign In' : 'No Favorites Yet'}
         </Text>
@@ -242,7 +243,7 @@ const FavoritesScreen: React.FC = () => {
     );
   }, [loading, refreshing, searchQuery, isAuthenticated]);
 
-  const keyExtractor = useCallback((item: Audoji) => item.id, []);
+  const keyExtractor = useCallback((item: Audoji, index: number) => item.id || `audoji-${index}`, []);
 
   const contentContainerStyle = useMemo(() => [
     styles.listContent,
@@ -251,11 +252,12 @@ const FavoritesScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ScreenHeader title="Favorites" />
       <FlatList
         data={audojis}
         renderItem={renderAudoji}
         keyExtractor={keyExtractor}
-        ListHeaderComponent={renderHeader}
+        ListHeaderComponent={renderListHeader}
         ListFooterComponent={renderFooter}
         ListEmptyComponent={renderEmpty}
         onRefresh={handleRefresh}
@@ -279,7 +281,7 @@ const FavoritesScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: theme.colors.background.primary,
   },
   list: {
     flex: 1,
@@ -300,21 +302,9 @@ const styles = StyleSheet.create({
   cardContainerRight: {
     marginLeft: 8,
   },
-  header: {
-    backgroundColor: '#ffffff',
+  listHeader: {
+    backgroundColor: theme.colors.background.primary,
     paddingBottom: 8,
-  },
-  headerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  logoText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#ff6b35',
   },
   footer: {
     paddingVertical: 20,
@@ -330,13 +320,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#374151',
+    color: theme.colors.text.primary,
     marginTop: 16,
     marginBottom: 8,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: theme.colors.text.secondary,
     textAlign: 'center',
     lineHeight: 20,
   },

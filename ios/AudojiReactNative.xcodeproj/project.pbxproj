@@ -3,25 +3,26 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		16D54605091C342A7CC08E97 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
-		1C07A681E7DEEB5CA1698B58 /* libPods-AudojiReactNative.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 976F5B039FC4BBAA3A83C2A0 /* libPods-AudojiReactNative.a */; };
+		3D96CB0E15A1EACCAEFEE0E8 /* libPods-AudojiReactNative.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F202FBB250E0F9CBC8D07F87 /* libPods-AudojiReactNative.a */; };
+		702BB0232EE8F24D001A0E1D /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 702BB0212EE8F24D001A0E1D /* MainInterface.storyboard */; };
+		706198E02F107209000E46E7 /* AudojiNativeIconSet.icon in Resources */ = {isa = PBXBuildFile; fileRef = 706198DF2F107209000E46E7 /* AudojiNativeIconSet.icon */; };
 		70DDE9BF2EE639AC00CC062A /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 70DDE9BE2EE639AC00CC062A /* Messages.framework */; };
 		70DDE9C12EE639AC00CC062B /* AudojiKeyboardTableCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DDE9C12EE639AC00CC062C /* AudojiKeyboardTableCell.swift */; };
 		70DDE9C22EE639AC00CC062D /* AudojiModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DDE9C22EE639AC00CC062E /* AudojiModel.swift */; };
 		70DDE9C32EE639AC00CC062F /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DDE9C32EE639AC00CC0630 /* MessagesViewController.swift */; };
 		70DDE9C42EE639AC00CC0631 /* PlaySoundViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DDE9C42EE639AC00CC0632 /* PlaySoundViewController.swift */; };
 		70DDE9C52EE639AC00CC0633 /* AudojiKeyboardTableCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 70DDE9C52EE639AC00CC0634 /* AudojiKeyboardTableCell.xib */; };
-		70DDE9C62EE639AC00CC0635 /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 70DDE9C62EE639AC00CC0636 /* MainInterface.storyboard */; };
 		70DDE9C72EE639AC00CC0637 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 70DDE9C72EE639AC00CC0638 /* Assets.xcassets */; };
 		70DDE9CB2EE639AD00CC062A /* AudojiMessagesExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 70DDE9BD2EE639AC00CC062A /* AudojiMessagesExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		EE51AF9FE94A232109C90193 /* libPods-AudojiMessagesExtension.a in Frameworks */ = {isa = PBXBuildFile; fileRef = E0522F63B43C5BFC17C6B7B0 /* libPods-AudojiMessagesExtension.a */; };
+		953B4D0F24C30AD2140AB2E3 /* libPods-AudojiMessagesExtension.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 692072F2DB19AEEE4D8729C3 /* libPods-AudojiMessagesExtension.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,31 +38,37 @@
 /* Begin PBXCopyFilesBuildPhase section */
 		70DDE9CC2EE639AD00CC062A /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 8;
+			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
 				70DDE9CB2EE639AD00CC062A /* AudojiMessagesExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 1;
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		040AD8325B1B4788A2FD6523 /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = MaterialCommunityIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"; sourceTree = "<group>"; };
+		0DB23C2F41AC67CF6DACB9A6 /* Pods-AudojiReactNative.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AudojiReactNative.release.xcconfig"; path = "Target Support Files/Pods-AudojiReactNative/Pods-AudojiReactNative.release.xcconfig"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* AudojiReactNative.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AudojiReactNative.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = AudojiReactNative/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist; name = Info.plist; path = AudojiReactNative/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = AudojiReactNative/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		1B3737D7F0827BD4023D37D7 /* Pods-AudojiMessagesExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AudojiMessagesExtension.debug.xcconfig"; path = "Target Support Files/Pods-AudojiMessagesExtension/Pods-AudojiMessagesExtension.debug.xcconfig"; sourceTree = "<group>"; };
 		235EE8EF55D94841AF105FD7 /* FontAwesome6_Brands.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome6_Brands.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome6_Brands.ttf"; sourceTree = "<group>"; };
 		28F6A85ACE684112862BAA08 /* MaterialIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = MaterialIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/MaterialIcons.ttf"; sourceTree = "<group>"; };
 		3686C7B1F6354D5B8C596C1C /* EvilIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = EvilIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/EvilIcons.ttf"; sourceTree = "<group>"; };
 		3D8BAC5753BC4387AB53E5F1 /* FontAwesome.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome.ttf"; sourceTree = "<group>"; };
 		4011CE6060D344838FE92D68 /* Octicons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Octicons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Octicons.ttf"; sourceTree = "<group>"; };
+		57DF9AF1343408A2D62B0069 /* Pods-AudojiReactNative.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AudojiReactNative.debug.xcconfig"; path = "Target Support Files/Pods-AudojiReactNative/Pods-AudojiReactNative.debug.xcconfig"; sourceTree = "<group>"; };
+		591DE2EDCE12881A4FA7E6EA /* Pods-AudojiMessagesExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AudojiMessagesExtension.debug.xcconfig"; path = "Target Support Files/Pods-AudojiMessagesExtension/Pods-AudojiMessagesExtension.debug.xcconfig"; sourceTree = "<group>"; };
 		5B546964922743FBAAD239BF /* SimpleLineIcons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = SimpleLineIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/SimpleLineIcons.ttf"; sourceTree = "<group>"; };
+		5CED32B69365877633AC1841 /* Pods-AudojiMessagesExtension.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AudojiMessagesExtension.release.xcconfig"; path = "Target Support Files/Pods-AudojiMessagesExtension/Pods-AudojiMessagesExtension.release.xcconfig"; sourceTree = "<group>"; };
 		6280075E1ADD41819082F49A /* FontAwesome5_Solid.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome5_Solid.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome5_Solid.ttf"; sourceTree = "<group>"; };
+		692072F2DB19AEEE4D8729C3 /* libPods-AudojiMessagesExtension.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-AudojiMessagesExtension.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		702BB0202EE8F24D001A0E1D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = MainInterface.storyboard; sourceTree = "<group>"; };
+		706198DF2F107209000E46E7 /* AudojiNativeIconSet.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AudojiNativeIconSet.icon; sourceTree = "<group>"; };
 		70DDE9BD2EE639AC00CC062A /* AudojiMessagesExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AudojiMessagesExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		70DDE9BE2EE639AC00CC062A /* Messages.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Messages.framework; path = System/Library/Frameworks/Messages.framework; sourceTree = SDKROOT; };
 		70DDE9C12EE639AC00CC062C /* AudojiKeyboardTableCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudojiKeyboardTableCell.swift; sourceTree = "<group>"; };
@@ -69,7 +76,6 @@
 		70DDE9C32EE639AC00CC0630 /* MessagesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesViewController.swift; sourceTree = "<group>"; };
 		70DDE9C42EE639AC00CC0632 /* PlaySoundViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaySoundViewController.swift; sourceTree = "<group>"; };
 		70DDE9C52EE639AC00CC0634 /* AudojiKeyboardTableCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = AudojiKeyboardTableCell.xib; sourceTree = "<group>"; };
-		70DDE9C62EE639AC00CC0636 /* MainInterface.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "Base 2.lproj/MainInterface.storyboard"; sourceTree = "<group>"; };
 		70DDE9C72EE639AC00CC0638 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		70DDE9C82EE639AC00CC0639 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = AudojiReactNative/AppDelegate.swift; sourceTree = "<group>"; };
@@ -78,19 +84,15 @@
 		8749E4C1208341559A776E2B /* FontAwesome6_Solid.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome6_Solid.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome6_Solid.ttf"; sourceTree = "<group>"; };
 		88C229C913484CCD9DF7492E /* Zocial.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Zocial.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Zocial.ttf"; sourceTree = "<group>"; };
 		95463BA4CC7840E895FC9121 /* FontAwesome5_Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome5_Regular.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome5_Regular.ttf"; sourceTree = "<group>"; };
-		976F5B039FC4BBAA3A83C2A0 /* libPods-AudojiReactNative.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-AudojiReactNative.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		97B15F2DCEB243F88DC34807 /* Ionicons.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Ionicons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Ionicons.ttf"; sourceTree = "<group>"; };
 		A025B6AD4CD647DBB6FEAC24 /* FontAwesome6_Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome6_Regular.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome6_Regular.ttf"; sourceTree = "<group>"; };
 		A8E88FCAF5184C9C8E83EEC0 /* Fontisto.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Fontisto.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Fontisto.ttf"; sourceTree = "<group>"; };
-		BBD99BA23746665CDD0609E8 /* Pods-AudojiMessagesExtension.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AudojiMessagesExtension.release.xcconfig"; path = "Target Support Files/Pods-AudojiMessagesExtension/Pods-AudojiMessagesExtension.release.xcconfig"; sourceTree = "<group>"; };
 		C330E1510F3F42BEA0B3AD54 /* AntDesign.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = AntDesign.ttf; path = "../node_modules/react-native-vector-icons/Fonts/AntDesign.ttf"; sourceTree = "<group>"; };
 		C919E32C91594F26BEFE23D4 /* FontAwesome5_Brands.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = FontAwesome5_Brands.ttf; path = "../node_modules/react-native-vector-icons/Fonts/FontAwesome5_Brands.ttf"; sourceTree = "<group>"; };
-		CA937EA9D190C1605FE553F0 /* Pods-AudojiReactNative.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AudojiReactNative.debug.xcconfig"; path = "Target Support Files/Pods-AudojiReactNative/Pods-AudojiReactNative.debug.xcconfig"; sourceTree = "<group>"; };
 		D2FDA8E66DD245B8A27514B6 /* Feather.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Feather.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Feather.ttf"; sourceTree = "<group>"; };
 		DBC359A48C624C2D9B800455 /* Foundation.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = Foundation.ttf; path = "../node_modules/react-native-vector-icons/Fonts/Foundation.ttf"; sourceTree = "<group>"; };
-		E0522F63B43C5BFC17C6B7B0 /* libPods-AudojiMessagesExtension.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-AudojiMessagesExtension.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		E15D777328F6453D10EEDB46 /* Pods-AudojiReactNative.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AudojiReactNative.release.xcconfig"; path = "Target Support Files/Pods-AudojiReactNative/Pods-AudojiReactNative.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		F202FBB250E0F9CBC8D07F87 /* libPods-AudojiReactNative.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-AudojiReactNative.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -98,7 +100,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1C07A681E7DEEB5CA1698B58 /* libPods-AudojiReactNative.a in Frameworks */,
+				3D96CB0E15A1EACCAEFEE0E8 /* libPods-AudojiReactNative.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,7 +109,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				70DDE9BF2EE639AC00CC062A /* Messages.framework in Frameworks */,
-				EE51AF9FE94A232109C90193 /* libPods-AudojiMessagesExtension.a in Frameworks */,
+				953B4D0F24C30AD2140AB2E3 /* libPods-AudojiMessagesExtension.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -143,6 +145,7 @@
 		13B07FAE1A68108700A75B9A /* AudojiReactNative */ = {
 			isa = PBXGroup;
 			children = (
+				706198DF2F107209000E46E7 /* AudojiNativeIconSet.icon */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
@@ -156,23 +159,31 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				976F5B039FC4BBAA3A83C2A0 /* libPods-AudojiReactNative.a */,
 				70DDE9BE2EE639AC00CC062A /* Messages.framework */,
-				E0522F63B43C5BFC17C6B7B0 /* libPods-AudojiMessagesExtension.a */,
+				692072F2DB19AEEE4D8729C3 /* libPods-AudojiMessagesExtension.a */,
+				F202FBB250E0F9CBC8D07F87 /* libPods-AudojiReactNative.a */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		702BB0222EE8F24D001A0E1D /* Base.lproj */ = {
+			isa = PBXGroup;
+			children = (
+				702BB0212EE8F24D001A0E1D /* MainInterface.storyboard */,
+			);
+			path = Base.lproj;
 			sourceTree = "<group>";
 		};
 		70DDE9C02EE639AC00CC062A /* AudojiMessagesExtension */ = {
 			isa = PBXGroup;
 			children = (
+				702BB0222EE8F24D001A0E1D /* Base.lproj */,
 				70DDE9C82EE639AC00CC0639 /* Info.plist */,
 				70DDE9C12EE639AC00CC062C /* AudojiKeyboardTableCell.swift */,
 				70DDE9C22EE639AC00CC062E /* AudojiModel.swift */,
 				70DDE9C32EE639AC00CC0630 /* MessagesViewController.swift */,
 				70DDE9C42EE639AC00CC0632 /* PlaySoundViewController.swift */,
 				70DDE9C52EE639AC00CC0634 /* AudojiKeyboardTableCell.xib */,
-				70DDE9C62EE639AC00CC0636 /* MainInterface.storyboard */,
 				70DDE9C72EE639AC00CC0638 /* Assets.xcassets */,
 			);
 			path = AudojiMessagesExtension;
@@ -213,10 +224,10 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				CA937EA9D190C1605FE553F0 /* Pods-AudojiReactNative.debug.xcconfig */,
-				E15D777328F6453D10EEDB46 /* Pods-AudojiReactNative.release.xcconfig */,
-				1B3737D7F0827BD4023D37D7 /* Pods-AudojiMessagesExtension.debug.xcconfig */,
-				BBD99BA23746665CDD0609E8 /* Pods-AudojiMessagesExtension.release.xcconfig */,
+				591DE2EDCE12881A4FA7E6EA /* Pods-AudojiMessagesExtension.debug.xcconfig */,
+				5CED32B69365877633AC1841 /* Pods-AudojiMessagesExtension.release.xcconfig */,
+				57DF9AF1343408A2D62B0069 /* Pods-AudojiReactNative.debug.xcconfig */,
+				0DB23C2F41AC67CF6DACB9A6 /* Pods-AudojiReactNative.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -228,13 +239,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "AudojiReactNative" */;
 			buildPhases = (
-				4540E5A48831F6FB432C7678 /* [CP] Check Pods Manifest.lock */,
+				0326666AA3F5CED3068FAFDB /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				B4EABBB16535F4723A7E7D93 /* [CP] Copy Pods Resources */,
 				70DDE9CC2EE639AD00CC062A /* Embed Foundation Extensions */,
+				FD22399777CA9B733D8C466B /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -250,7 +261,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 70DDE9D02EE639AD00CC062A /* Build configuration list for PBXNativeTarget "AudojiMessagesExtension" */;
 			buildPhases = (
-				5C75BCF1298F8DF3D90F0239 /* [CP] Check Pods Manifest.lock */,
+				1ACC4427B14C41B658FC2FBC /* [CP] Check Pods Manifest.lock */,
 				70DDE9B92EE639AC00CC062A /* Sources */,
 				70DDE9BA2EE639AC00CC062A /* Frameworks */,
 				70DDE9BB2EE639AC00CC062A /* Resources */,
@@ -311,6 +322,7 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				16D54605091C342A7CC08E97 /* PrivacyInfo.xcprivacy in Resources */,
+				706198E02F107209000E46E7 /* AudojiNativeIconSet.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,7 +331,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				70DDE9C52EE639AC00CC0633 /* AudojiKeyboardTableCell.xib in Resources */,
-				70DDE9C62EE639AC00CC0635 /* MainInterface.storyboard in Resources */,
+				702BB0232EE8F24D001A0E1D /* MainInterface.storyboard in Resources */,
 				70DDE9C72EE639AC00CC0637 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -343,7 +355,7 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		4540E5A48831F6FB432C7678 /* [CP] Check Pods Manifest.lock */ = {
+		0326666AA3F5CED3068FAFDB /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -365,7 +377,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		5C75BCF1298F8DF3D90F0239 /* [CP] Check Pods Manifest.lock */ = {
+		1ACC4427B14C41B658FC2FBC /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -387,7 +399,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		B4EABBB16535F4723A7E7D93 /* [CP] Copy Pods Resources */ = {
+		FD22399777CA9B733D8C466B /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -395,9 +407,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AudojiReactNative/Pods-AudojiReactNative-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AudojiReactNative/Pods-AudojiReactNative-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -436,73 +452,87 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+		702BB0212EE8F24D001A0E1D /* MainInterface.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				702BB0202EE8F24D001A0E1D /* Base */,
+			);
+			name = MainInterface.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = CA937EA9D190C1605FE553F0 /* Pods-AudojiReactNative.debug.xcconfig */;
+			baseConfigurationReference = 57DF9AF1343408A2D62B0069 /* Pods-AudojiReactNative.debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AudojiNativeIconSet;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 6HS5W9NU5Y;
+				DEVELOPMENT_TEAM = AUHXHNFVW3;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = AudojiReactNative/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Audoji;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.audojiapp.AudojiReactNative;
+				PRODUCT_BUNDLE_IDENTIFIER = com.audoji.audoji;
 				PRODUCT_NAME = AudojiReactNative;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E15D777328F6453D10EEDB46 /* Pods-AudojiReactNative.release.xcconfig */;
+			baseConfigurationReference = 0DB23C2F41AC67CF6DACB9A6 /* Pods-AudojiReactNative.release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AudojiNativeIconSet;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 6HS5W9NU5Y;
+				DEVELOPMENT_TEAM = AUHXHNFVW3;
 				INFOPLIST_FILE = AudojiReactNative/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Audoji;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.audojiapp.AudojiReactNative;
+				PRODUCT_BUNDLE_IDENTIFIER = com.audoji.audoji;
 				PRODUCT_NAME = AudojiReactNative;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
 		};
 		70DDE9CD2EE639AD00CC062A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1B3737D7F0827BD4023D37D7 /* Pods-AudojiMessagesExtension.debug.xcconfig */;
+			baseConfigurationReference = 591DE2EDCE12881A4FA7E6EA /* Pods-AudojiMessagesExtension.debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_STICKER_ICON_NAME = iMessageAppIcon;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -512,24 +542,24 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 6HS5W9NU5Y;
+				DEVELOPMENT_TEAM = AUHXHNFVW3;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AudojiMessagesExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = AudojiMessagesExtension;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.audojiapp.AudojiReactNative.AudojiMessagesExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = com.audoji.audoji.AudojiMessagesExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -542,10 +572,11 @@
 		};
 		70DDE9CE2EE639AD00CC062A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BBD99BA23746665CDD0609E8 /* Pods-AudojiMessagesExtension.release.xcconfig */;
+			baseConfigurationReference = 5CED32B69365877633AC1841 /* Pods-AudojiMessagesExtension.release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_STICKER_ICON_NAME = iMessageAppIcon;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -556,23 +587,23 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 6HS5W9NU5Y;
+				DEVELOPMENT_TEAM = AUHXHNFVW3;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AudojiMessagesExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = AudojiMessagesExtension;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0.0;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.audojiapp.AudojiReactNative.AudojiMessagesExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = com.audoji.audoji.AudojiMessagesExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -651,10 +682,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -724,10 +752,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;

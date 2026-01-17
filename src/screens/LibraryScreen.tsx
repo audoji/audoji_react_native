@@ -6,16 +6,17 @@ import {
   StyleSheet,
   SafeAreaView,
   ActivityIndicator,
-  TouchableOpacity,
   Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchBar from '../components/SearchBar';
 import CategoryTabs from '../components/CategoryTabs';
+import ScreenHeader from '../components/ScreenHeader';
 import AudojiCard, { Audoji } from '../components/AudojiCard';
 import MiniAudioPlayer from '../components/MiniAudioPlayer';
 import { audojiService, favoriteService } from '../services/api';
 import { useAudioPlayer } from '../contexts/AudioPlayerContext';
+import { theme } from '../config/theme';
 
 // Import navigation - webpack will alias to stubs on web
 import { useNavigation } from '@react-navigation/native';
@@ -282,16 +283,9 @@ const LibraryScreen: React.FC = () => {
     }
   }, [navigation]);
 
-  // Render header - memoized to prevent re-creation
-  const renderHeader = useCallback(() => (
-    <View style={styles.header}>
-      <View style={styles.headerTop}>
-        <Text style={styles.logoText}>Audoji</Text>
-        <TouchableOpacity style={styles.settingsButton} onPress={handleNavigateToProfile}>
-          <Icon name="person-circle-outline" size={24} color="#6b7280" />
-        </TouchableOpacity>
-      </View>
-      
+  // Render list header (search, categories, instruction banner) - memoized to prevent re-creation
+  const renderListHeader = useCallback(() => (
+    <View style={styles.listHeader}>
       <SearchBar
         placeholder="Search"
         onSearch={handleSearch}
@@ -303,13 +297,8 @@ const LibraryScreen: React.FC = () => {
         selectedCategory={selectedCategory}
         onCategorySelect={handleCategoryChange}
       />
-      
-      <View style={styles.instructionBanner}>
-        <Icon name="hand-left-outline" size={20} color="#ff6b35" style={styles.handIcon} />
-        <Text style={styles.instructionText}>Tap on any Audoji to share!</Text>
-      </View>
     </View>
-  ), [handleSearch, handleCategoryChange, selectedCategory, searchQuery, handleNavigateToProfile]);
+  ), [handleSearch, handleCategoryChange, selectedCategory, searchQuery]);
 
   // Render audoji item - memoized to prevent re-creation
   const renderAudoji = useCallback(({ item, index }: { item: Audoji; index: number }) => (
@@ -328,7 +317,7 @@ const LibraryScreen: React.FC = () => {
     if (!loading && !refreshing) return null;
     return (
       <View style={styles.footer}>
-        <ActivityIndicator size="small" color="#ff6b35" />
+        <ActivityIndicator size="small" color={theme.colors.primary[50]} />
       </View>
     );
   }, [loading, refreshing]);
@@ -338,7 +327,7 @@ const LibraryScreen: React.FC = () => {
     if (loading && !refreshing) return null;
     return (
       <View style={styles.emptyState}>
-        <Icon name="musical-notes-outline" size={64} color="#d1d5db" />
+        <Icon name="musical-notes-outline" size={64} color={theme.colors.gray[100]} />
         <Text style={styles.emptyTitle}>No Audojis Found</Text>
         <Text style={styles.emptySubtitle}>
           {searchQuery ? 'Try a different search term' : 'Check back later for new content'}
@@ -348,7 +337,7 @@ const LibraryScreen: React.FC = () => {
   }, [loading, refreshing, searchQuery]);
 
   // Stable key extractor
-  const keyExtractor = useCallback((item: Audoji) => item.id, []);
+  const keyExtractor = useCallback((item: Audoji, index: number) => item.id || `audoji-${index}`, []);
 
   // Stable content container style
   const contentContainerStyle = useMemo(() => [
@@ -358,11 +347,16 @@ const LibraryScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ScreenHeader
+        title="Audoji"
+        showProfileButton={true}
+        onProfilePress={handleNavigateToProfile}
+      />
       <FlatList
         data={audojis}
         renderItem={renderAudoji}
         keyExtractor={keyExtractor}
-        ListHeaderComponent={renderHeader}
+        ListHeaderComponent={renderListHeader}
         ListFooterComponent={renderFooter}
         ListEmptyComponent={renderEmpty}
         onRefresh={handleRefresh}
@@ -389,7 +383,7 @@ const LibraryScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: theme.colors.background.primary,
   },
   list: {
     flex: 1,
@@ -410,24 +404,9 @@ const styles = StyleSheet.create({
   cardContainerRight: {
     marginLeft: 8,
   },
-  header: {
-    backgroundColor: '#ffffff',
+  listHeader: {
+    backgroundColor: theme.colors.background.primary,
     paddingBottom: 8,
-  },
-  headerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  logoText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#ff6b35',
-  },
-  settingsButton: {
-    padding: 8,
   },
   instructionBanner: {
     flexDirection: 'row',
@@ -435,7 +414,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 12,
     paddingHorizontal: 16,
-    backgroundColor: '#fef3f2',
+    backgroundColor: theme.colors.primary[500],
     marginHorizontal: 16,
     marginTop: 8,
     borderRadius: 8,
@@ -446,7 +425,7 @@ const styles = StyleSheet.create({
   instructionText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#ff6b35',
+    color: theme.colors.primary[50],
   },
   footer: {
     paddingVertical: 20,
@@ -462,13 +441,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#374151',
+    color: theme.colors.text.primary,
     marginTop: 16,
     marginBottom: 8,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: theme.colors.text.secondary,
     textAlign: 'center',
     lineHeight: 20,
   },

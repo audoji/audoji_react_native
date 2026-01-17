@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
 } from 'react-native';
+import { theme } from '../config/theme';
 
 interface CategoryTabsProps {
   categories: string[];
@@ -84,17 +85,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: theme.colors.background.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.background.border,
     minWidth: 80,
     alignItems: 'center',
   },
   selectedTab: {
-    backgroundColor: '#ff6b35',
+    backgroundColor: theme.colors.primary[50],
+    borderColor: theme.colors.primary[50],
   },
   tabText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#6b7280',
+    color: theme.colors.text.secondary,
   },
   selectedTabText: {
     color: '#ffffff',

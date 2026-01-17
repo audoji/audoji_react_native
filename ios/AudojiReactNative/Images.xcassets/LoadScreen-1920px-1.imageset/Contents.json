@@ -1,0 +1,13 @@
+{
+  "images" : [
+    {
+      "filename" : "LoadScreen-1920px-1.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+

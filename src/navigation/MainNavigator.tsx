@@ -5,14 +5,13 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import LibraryScreen from '../screens/LibraryScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
 import SoundboardsScreen from '../screens/SoundboardsScreen';
-import AudioRecordingScreen from '../screens/AudioRecordingScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import { theme } from '../config/theme';
 
 export type MainTabParamList = {
   Library: undefined;
   Favorites: undefined;
   Soundboards: undefined;
-  Record: undefined;
 };
 
 export type MainStackParamList = {
@@ -27,17 +26,22 @@ const MainTabs: React.FC = () => {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: '#ff6b35',
-        tabBarInactiveTintColor: '#9ca3af',
+        tabBarActiveTintColor: theme.colors.primary[50],
+        tabBarInactiveTintColor: theme.colors.text.muted,
         tabBarStyle: {
-          backgroundColor: '#fff',
+          backgroundColor: theme.colors.background.card,
           borderTopWidth: 1,
-          borderTopColor: '#e5e7eb',
+          borderTopColor: theme.colors.background.border,
+          elevation: 8,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.3,
+          shadowRadius: 4,
         },
         headerStyle: {
-          backgroundColor: '#ff6b35',
+          backgroundColor: theme.colors.background.primary,
         },
-        headerTintColor: '#fff',
+        headerTintColor: theme.colors.text.primary,
         headerTitleStyle: {
           fontWeight: 'bold',
         },
@@ -76,17 +80,6 @@ const MainTabs: React.FC = () => {
           ),
         }}
       />
-      <Tab.Screen 
-        name="Record" 
-        component={AudioRecordingScreen}
-        options={{
-          tabBarLabel: 'Record',
-          title: 'Record Audio',
-          tabBarIcon: ({ color, size }) => (
-            <Icon name="mic-outline" size={size} color={color} />
-          ),
-        }}
-      />
     </Tab.Navigator>
   );
 };
@@ -96,9 +89,9 @@ const MainNavigator: React.FC = () => {
     <Stack.Navigator
       screenOptions={{
         headerStyle: {
-          backgroundColor: '#ff6b35',
+          backgroundColor: theme.colors.background.primary,
         },
-        headerTintColor: '#fff',
+        headerTintColor: theme.colors.text.primary,
         headerTitleStyle: {
           fontWeight: 'bold',
         },

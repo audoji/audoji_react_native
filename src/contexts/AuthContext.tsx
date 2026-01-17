@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import authService, { User, LoginRequest, RegisterRequest } from '../services/api/authService';
-import socialAuthService from '../services/api/socialAuthService';
 import { getToken, clearAllTokens } from '../utils/tokenStorage';
 
 // Auth State Interface
@@ -27,8 +26,6 @@ interface AuthContextType extends AuthState {
   logout: () => Promise<void>;
   checkAuthStatus: () => Promise<void>;
   clearError: () => void;
-  signInWithGoogle: () => Promise<void>;
-  initializeSocialAuth: () => Promise<void>;
 }
 
 // Initial State
@@ -99,22 +96,10 @@ interface AuthProviderProps {
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
-  // Initialize social auth and check authentication status on app start
+  // Check authentication status on app start
   useEffect(() => {
-    const initialize = async () => {
-      await initializeSocialAuth();
-      await checkAuthStatus();
-    };
-    initialize();
+    checkAuthStatus();
   }, []);
-
-  const initializeSocialAuth = async (): Promise<void> => {
-    try {
-      await socialAuthService.initializeGoogleSignIn();
-    } catch (error) {
-      console.error('Failed to initialize social auth:', error);
-    }
-  };
 
   const checkAuthStatus = async (): Promise<void> => {
     try {
@@ -164,24 +149,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const signInWithGoogle = async (): Promise<void> => {
-    try {
-      dispatch({ type: 'AUTH_START' });
-      
-      const response = await socialAuthService.signInWithGoogle();
-      dispatch({ type: 'AUTH_SUCCESS', payload: response.user });
-    } catch (error: any) {
-      const errorMessage = error.message || 'Google Sign-In failed. Please try again.';
-      dispatch({ type: 'AUTH_FAILURE', payload: errorMessage });
-      throw error;
-    }
-  };
-
   const logout = async (): Promise<void> => {
     try {
       await authService.logout();
-      // Also sign out from Google if user was signed in with Google
-      await socialAuthService.signOutFromGoogle();
       dispatch({ type: 'AUTH_LOGOUT' });
     } catch (error: any) {
       console.error('Logout error:', error);
@@ -201,8 +171,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     checkAuthStatus,
     clearError,
-    signInWithGoogle,
-    initializeSocialAuth,
   };
 
   return (

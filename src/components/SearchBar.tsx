@@ -6,6 +6,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { theme } from '../config/theme';
 
 interface SearchBarProps {
   placeholder?: string;
@@ -38,11 +39,11 @@ const SearchBar: React.FC<SearchBarProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.searchContainer}>
-        <Icon name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+        <Icon name="search" size={20} color={theme.colors.text.secondary} style={styles.searchIcon} />
         <TextInput
           style={styles.input}
           placeholder={placeholder}
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor={theme.colors.text.muted}
           value={searchQuery}
           onChangeText={handleChangeText}
           autoFocus={autoFocus}
@@ -51,7 +52,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity onPress={handleClear} style={styles.clearButton}>
-            <Icon name="close-circle" size={20} color="#9ca3af" />
+            <Icon name="close-circle" size={20} color={theme.colors.text.secondary} />
           </TouchableOpacity>
         )}
       </View>
@@ -67,7 +68,9 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f3f4f6',
+    backgroundColor: theme.colors.background.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.background.border,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -78,7 +81,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#374151',
+    color: theme.colors.text.primary,
     paddingVertical: 4,
   },
   clearButton: {

@@ -51,21 +51,31 @@ class MessagesViewController: MSMessagesAppViewController, UITableViewDelegate, 
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        print("🔵 AudojiMessagesExtension: viewDidLoad called")
+        print("🔵 Extension display name: \(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "not set")")
+        
         audojiListTableView.register(UINib(nibName: "AudojiKeyboardTableCell", bundle: nil), forCellReuseIdentifier: "audojiKeyboardCell")
         
         audojiListTableView.delegate = self
         audojiListTableView.dataSource = self
         searchAudojiTextField.delegate = self
                 
-        audojiListTableView.tableFooterView = activityIndicator
-        
-        audojiListTableView.tableFooterView = activityIndicator
         activityIndicator = UIActivityIndicatorView(style: .large)
-        activityIndicator.center = view.center
         activityIndicator.hidesWhenStopped = true
-        view.addSubview(activityIndicator)
         
-        fetchDataFromAPI()
+        // Create a container view for the activity indicator to avoid zero dimension issues
+        let footerView = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width > 0 ? view.bounds.width : 320, height: 50))
+        footerView.addSubview(activityIndicator)
+        activityIndicator.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            activityIndicator.centerXAnchor.constraint(equalTo: footerView.centerXAnchor),
+            activityIndicator.centerYAnchor.constraint(equalTo: footerView.centerYAnchor)
+        ])
+        
+        audojiListTableView.tableFooterView = footerView
+        
+        // Don't fetch data in viewDidLoad - wait for willBecomeActive
+        // fetchDataFromAPI()
         
         setupDismissKeyboardGesture()
         
@@ -119,6 +129,27 @@ class MessagesViewController: MSMessagesAppViewController, UITableViewDelegate, 
                refreshControl.addTarget(self, action: #selector(refreshData(_:)), for: .valueChanged)
           
       
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        
+        // Ensure preferred content size is set after layout
+        // This is critical for iMessage extensions to display properly
+        if preferredContentSize.height <= 0 || preferredContentSize.width <= 0 {
+            let width = max(view.bounds.width, 320)
+            let height = max(view.bounds.height, 500)
+            preferredContentSize = CGSize(width: width, height: height)
+        }
+        
+        // Update activity indicator footer view size if needed
+        if let footerView = audojiListTableView.tableFooterView {
+            let newWidth = max(view.bounds.width, 320)
+            if footerView.bounds.width != newWidth {
+                footerView.frame = CGRect(x: 0, y: 0, width: newWidth, height: 50)
+                audojiListTableView.tableFooterView = footerView
+            }
+        }
     }
     
     private func customizeSearchBar(_ searchBar: UISearchBar) {
@@ -180,7 +211,23 @@ class MessagesViewController: MSMessagesAppViewController, UITableViewDelegate, 
         // Called when the extension is about to move from the inactive to active state.
         // This will happen when the extension is about to present UI.
         
+        print("🔵 AudojiMessagesExtension: willBecomeActive called")
+        print("🔵 Extension bundle: \(Bundle.main.bundleIdentifier ?? "unknown")")
+        print("🔵 View bounds: \(view.bounds)")
+        
         // Use this method to configure the extension and restore previously stored state.
+        
+        // CRITICAL: Set preferred content size for iMessage extension
+        // Without this, the view will have zero dimensions and won't display
+        let width = view.bounds.width > 0 ? view.bounds.width : 320
+        let height = view.bounds.height > 0 ? view.bounds.height : 500
+        preferredContentSize = CGSize(width: width, height: height)
+        print("🔵 Set preferredContentSize: \(preferredContentSize)")
+        
+        // Fetch data when extension becomes active (not in viewDidLoad)
+        if audojiArray.isEmpty {
+            fetchDataFromAPI()
+        }
     }
     
     override func didResignActive(with conversation: MSConversation) {
@@ -221,6 +268,12 @@ class MessagesViewController: MSMessagesAppViewController, UITableViewDelegate, 
         // Called after the extension transitions to a new presentation style.
     
         // Use this method to finalize any behaviors associated with the change in presentation style.
+        
+        // Update preferred content size after transition to ensure proper sizing
+        if presentationStyle == .expanded {
+            preferredContentSize = CGSize(width: view.bounds.width > 0 ? view.bounds.width : 320, 
+                                         height: view.bounds.height > 0 ? view.bounds.height : 500)
+        }
     }
 
     
@@ -265,12 +318,17 @@ class MessagesViewController: MSMessagesAppViewController, UITableViewDelegate, 
                    self.audojiListTableView.reloadData()
                }
         
-        var urlString = "\(AppConstants.baseURL)/audojis?limit=50"
+        var urlString = "\(AppConstants.baseURL)/audoji?limit=50"
         if let searchQuery = search, !searchQuery.isEmpty {
             urlString += "&search=\(searchQuery.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? searchQuery)"
         }
         
-        guard let url = URL(string: urlString) else {
+        guard let url = URL(string: urlString), !urlString.isEmpty else {
+            print("⚠️ Invalid URL: \(urlString)")
+            DispatchQueue.main.async {
+                self.isLoading = false
+                self.stopLoading()
+            }
             return
         }
         
@@ -430,7 +488,10 @@ class MessagesViewController: MSMessagesAppViewController, UITableViewDelegate, 
 
 extension UITableView {
 func setEmptyView(title: String, message: String) {
-let emptyView = UIView(frame: CGRect(x: self.center.x, y: self.center.y, width: self.bounds.size.width, height: self.bounds.size.height))
+// Ensure we have valid dimensions before creating the empty view
+let width = max(self.bounds.size.width, 320)
+let height = max(self.bounds.size.height, 200)
+let emptyView = UIView(frame: CGRect(x: 0, y: 0, width: width, height: height))
 let titleLabel = UILabel()
 let messageLabel = UILabel()
 titleLabel.translatesAutoresizingMaskIntoConstraints = false

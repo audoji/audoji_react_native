@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
+import { theme } from '../config/theme';
 
 const ProfileScreen: React.FC = () => {
   const { user, logout } = useAuth();
@@ -21,39 +22,19 @@ const ProfileScreen: React.FC = () => {
             {user?.userName?.charAt(0).toUpperCase() || 'U'}
           </Text>
         </View>
-        <Text style={styles.userName}>{user?.userName || 'Unknown User'}</Text>
+        <Text style={styles.userName}>{user?.firstName || 'Unknown User'}</Text>
         <Text style={styles.userEmail}>{user?.email || 'No email'}</Text>
       </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Account Information</Text>
-        
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>User ID:</Text>
-          <Text style={styles.infoValue}>{user?.id || 'N/A'}</Text>
-        </View>
-        
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Role:</Text>
-          <Text style={styles.infoValue}>{user?.role || 'N/A'}</Text>
-        </View>
+      
         
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>Phone:</Text>
           <Text style={styles.infoValue}>{user?.phone_number || 'Not provided'}</Text>
         </View>
-        
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Year of Birth:</Text>
-          <Text style={styles.infoValue}>{user?.year_of_birth || 'Not provided'}</Text>
-        </View>
-        
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Member Since:</Text>
-          <Text style={styles.infoValue}>
-            {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
-          </Text>
-        </View>
+
       </View>
 
       <View style={styles.actions}>
@@ -72,19 +53,19 @@ const ProfileScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.background.primary,
   },
   header: {
     alignItems: 'center',
     paddingVertical: 40,
     paddingHorizontal: 24,
-    backgroundColor: '#f9fafb',
+    backgroundColor: theme.colors.background.secondary,
   },
   avatarContainer: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#6366f1',
+    backgroundColor: theme.colors.primary[50],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
@@ -97,12 +78,12 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: theme.colors.text.primary,
     marginBottom: 4,
   },
   userEmail: {
     fontSize: 16,
-    color: '#6b7280',
+    color: theme.colors.text.secondary,
   },
   section: {
     padding: 24,
@@ -110,7 +91,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1f2937',
+    color: theme.colors.text.primary,
     marginBottom: 16,
   },
   infoRow: {
@@ -118,16 +99,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
+    borderBottomColor: theme.colors.background.border,
   },
   infoLabel: {
     fontSize: 16,
-    color: '#6b7280',
+    color: theme.colors.text.secondary,
     fontWeight: '500',
   },
   infoValue: {
     fontSize: 16,
-    color: '#1f2937',
+    color: theme.colors.text.primary,
     flex: 1,
     textAlign: 'right',
   },
@@ -136,7 +117,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   editButton: {
-    backgroundColor: '#6366f1',
+    backgroundColor: theme.colors.primary[50],
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
@@ -148,13 +129,14 @@ const styles = StyleSheet.create({
   },
   logoutButton: {
     borderWidth: 1,
-    borderColor: '#ef4444',
+    borderColor: theme.colors.primary[50],
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
+    backgroundColor: 'transparent',
   },
   logoutButtonText: {
-    color: '#ef4444',
+    color: theme.colors.primary[50],
     fontSize: 16,
     fontWeight: '600',
   },

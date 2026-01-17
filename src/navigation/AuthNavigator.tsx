@@ -31,12 +31,12 @@ const AuthNavigator: React.FC = () => {
       <Stack.Screen 
         name="Login" 
         component={LoginScreen} 
-        options={{ title: 'Login' }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen 
         name="Register" 
         component={RegisterScreen} 
-        options={{ title: 'Register' }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen 
         name="ForgotPassword" 
