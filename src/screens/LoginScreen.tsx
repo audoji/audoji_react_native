@@ -13,10 +13,12 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
+import { RootStackParamList } from '../navigation/AppNavigator';
 import GradientButton from '../components/GradientButton';
 
 type LoginScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
@@ -41,6 +43,24 @@ const LoginScreen: React.FC = () => {
   const navigation = useNavigation<LoginScreenNavigationProp>();
   const { login } = useAuth();
 
+  const dismissAuthModal = () => {
+    // AuthNavigator is presented as a modal route ("Auth") in RootStack (AppNavigator).
+    // After successful login, we need to explicitly dismiss that modal.
+    const rootNavigation = navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
+    if (rootNavigation?.canGoBack()) {
+      rootNavigation.goBack();
+      return;
+    }
+
+    // Fallback: ensure we're on Main even if the modal stack state is unexpected.
+    rootNavigation?.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Main' }],
+      })
+    );
+  };
+
   const handleLogin = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Please fill in all fields');
@@ -50,7 +70,7 @@ const LoginScreen: React.FC = () => {
     setLoading(true);
     try {
       await login({ email, password });
-      // Navigation will be handled by AppNavigator based on auth state
+      dismissAuthModal();
     } catch (error: any) {
       Alert.alert('Login Failed', error.message || 'An error occurred');
     } finally {
@@ -66,6 +86,11 @@ const LoginScreen: React.FC = () => {
     navigation.navigate('ForgotPassword');
   };
 
+  const handleClose = () => {
+    // Navigate back to dismiss the modal
+    navigation.goBack();
+  };
+
   return (
     <ImageBackground source={backgroundImage} style={styles.background} resizeMode="cover">
       <StatusBar barStyle="light-content" />
@@ -75,6 +100,15 @@ const LoginScreen: React.FC = () => {
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
+          {/* Close button */}
+          <TouchableOpacity 
+            style={styles.closeButton} 
+            onPress={handleClose}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Icon name="close" size={28} color={palette.textPrimary} />
+          </TouchableOpacity>
+          
           <View style={styles.content}>
             <View style={styles.logoContainer}>
               <Image source={logoImage} style={styles.logo} resizeMode="contain" />
@@ -153,16 +187,8 @@ const styles = StyleSheet.create({
     width: 200,
   },
   card: {
-    backgroundColor: palette.card,
     borderRadius: 20,
     padding: 24,
-    borderWidth: 1,
-    borderColor: palette.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.32,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 10,
   },
   input: {
     borderWidth: 1,
@@ -191,6 +217,18 @@ const styles = StyleSheet.create({
     color: palette.primaryStart,
     fontSize: 14,
     fontWeight: '700',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 50 : 20,
+    right: 20,
+    zIndex: 1000,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 

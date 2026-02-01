@@ -13,12 +13,16 @@ import {
   StatusBar,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
+import { RootStackParamList } from '../navigation/AppNavigator';
 import GradientButton from '../components/GradientButton';
+import { RegisterRequest } from '../services/api/authService';
 
 type RegisterScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 
@@ -36,7 +40,7 @@ const backgroundImage = require('../assets/images/LoadScreen-1920px-1.jpg');
 const logoImage = require('../assets/images/Audoji-PrimaryLogo-1col-KO200w.png');
 
 const RegisterScreen: React.FC = () => {
-  const [userName, setUserName] = useState('');
+  const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -45,19 +49,53 @@ const RegisterScreen: React.FC = () => {
   const navigation = useNavigation<RegisterScreenNavigationProp>();
   const { register } = useAuth();
 
+  const dismissAuthModal = () => {
+    const rootNavigation = navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
+    if (rootNavigation?.canGoBack()) {
+      rootNavigation.goBack();
+      return;
+    }
+
+    rootNavigation?.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Main' }],
+      })
+    );
+  };
+
   const handleRegister = async () => {
-    if (!userName || !email || !password || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields');
+    // Validate required fields
+    if (!firstName || firstName.trim().length < 2) {
+      Alert.alert('Error', 'First name is required and must be at least 2 characters');
+      return;
+    }
+
+    if (!email || !email.trim()) {
+      Alert.alert('Error', 'Email is required');
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      Alert.alert('Error', 'Please provide a valid email address');
+      return;
+    }
+
+    // Password is always required for client role with email
+    if (!password) {
+      Alert.alert('Error', 'Password is required');
+      return;
+    }
+
+    if (password.length < 12) {
+      Alert.alert('Error', 'Password must be at least 12 characters');
       return;
     }
 
     if (password !== confirmPassword) {
       Alert.alert('Error', 'Passwords do not match');
-      return;
-    }
-
-    if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters');
       return;
     }
 
@@ -68,14 +106,16 @@ const RegisterScreen: React.FC = () => {
 
     setLoading(true);
     try {
-      await register({ 
-        userName, 
-        email, 
-        password, 
-        role: 'user', // Default role
-        terms_privacy: termsAccepted 
-      });
-      // Navigation will be handled by AppNavigator based on auth state
+      const registerData: RegisterRequest = {
+        firstName: firstName.trim(),
+        email: email.trim(),
+        password,
+        role: 'client',
+        terms_privacy: termsAccepted,
+      };
+
+      await register(registerData);
+      dismissAuthModal();
     } catch (error: any) {
       Alert.alert('Registration Failed', error.message || 'An error occurred');
     } finally {
@@ -87,6 +127,11 @@ const RegisterScreen: React.FC = () => {
     navigation.navigate('Login');
   };
 
+  const handleClose = () => {
+    // Navigate back to dismiss the modal
+    navigation.goBack();
+  };
+
   return (
     <ImageBackground source={backgroundImage} style={styles.background} resizeMode="cover">
       <StatusBar barStyle="light-content" />
@@ -96,79 +141,94 @@ const RegisterScreen: React.FC = () => {
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <View style={styles.content}>
-            <View style={styles.logoContainer}>
-              <Image source={logoImage} style={styles.logo} resizeMode="contain" />
-            </View>
-
-            <View style={styles.card}>
-              <TextInput
-                style={styles.input}
-                placeholder="Username"
-                placeholderTextColor={palette.textMuted}
-                value={userName}
-                onChangeText={setUserName}
-                autoCapitalize="none"
-                autoCorrect={false}
-                selectionColor={palette.primaryEnd}
-              />
-
-              <TextInput
-                style={styles.input}
-                placeholder="Email"
-                placeholderTextColor={palette.textMuted}
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                selectionColor={palette.primaryEnd}
-              />
-
-              <TextInput
-                style={styles.input}
-                placeholder="Password"
-                placeholderTextColor={palette.textMuted}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                selectionColor={palette.primaryEnd}
-              />
-
-              <TextInput
-                style={styles.input}
-                placeholder="Confirm Password"
-                placeholderTextColor={palette.textMuted}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                secureTextEntry
-                selectionColor={palette.primaryEnd}
-              />
-
-              <View style={styles.termsContainer}>
-                <Switch
-                  value={termsAccepted}
-                  onValueChange={setTermsAccepted}
-                  trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: palette.primaryEnd }}
-                  thumbColor={termsAccepted ? '#fff' : '#f4f3f4'}
-                />
-                <Text style={styles.termsText}>
-                  I accept the Terms of Service and Privacy Policy
-                </Text>
+          {/* Close button */}
+          <TouchableOpacity 
+            style={styles.closeButton} 
+            onPress={handleClose}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Icon name="close" size={28} color={palette.textPrimary} />
+          </TouchableOpacity>
+          
+          <ScrollView
+            style={styles.flex}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={styles.content}>
+              <View style={styles.logoContainer}>
+                <Image source={logoImage} style={styles.logo} resizeMode="contain" />
               </View>
 
-              <GradientButton
-                title="Create Account"
-                onPress={handleRegister}
-                loading={loading}
-                gradientColors={[palette.primaryStart, palette.primaryEnd]}
-              />
+              <View style={styles.card}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="First Name *"
+                  placeholderTextColor={palette.textMuted}
+                  value={firstName}
+                  onChangeText={setFirstName}
+                  autoCapitalize="words"
+                  autoCorrect={false}
+                  selectionColor={palette.primaryEnd}
+                />
 
-              <TouchableOpacity style={styles.linkButton} onPress={navigateToLogin}>
-                <Text style={styles.linkText}>Already have an account? Sign in</Text>
-              </TouchableOpacity>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Email *"
+                  placeholderTextColor={palette.textMuted}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  selectionColor={palette.primaryEnd}
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Password * (min 12 characters)"
+                  placeholderTextColor={palette.textMuted}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  selectionColor={palette.primaryEnd}
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Confirm Password *"
+                  placeholderTextColor={palette.textMuted}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  secureTextEntry
+                  selectionColor={palette.primaryEnd}
+                />
+
+                <View style={styles.termsContainer}>
+                  <Switch
+                    value={termsAccepted}
+                    onValueChange={setTermsAccepted}
+                    trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: palette.primaryEnd }}
+                    thumbColor={termsAccepted ? '#fff' : '#f4f3f4'}
+                  />
+                  <Text style={styles.termsText}>
+                    I accept the Terms of Service and Privacy Policy *
+                  </Text>
+                </View>
+
+                <GradientButton
+                  title="Create Account"
+                  onPress={handleRegister}
+                  loading={loading}
+                  gradientColors={[palette.primaryStart, palette.primaryEnd]}
+                />
+
+                <TouchableOpacity style={styles.linkButton} onPress={navigateToLogin}>
+                  <Text style={styles.linkText}>Already have an account? Sign in</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </ImageBackground>
@@ -189,10 +249,15 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
   content: {
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
+    paddingVertical: 20,
   },
   logoContainer: {
     alignItems: 'center',
@@ -203,16 +268,8 @@ const styles = StyleSheet.create({
     width: 200,
   },
   card: {
-    backgroundColor: palette.card,
     borderRadius: 20,
     padding: 24,
-    borderWidth: 1,
-    borderColor: palette.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.32,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 10,
   },
   input: {
     borderWidth: 1,
@@ -223,6 +280,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     backgroundColor: palette.surface,
     color: palette.textPrimary,
+    justifyContent: 'center',
   },
   termsContainer: {
     flexDirection: 'row',
@@ -244,6 +302,18 @@ const styles = StyleSheet.create({
     color: palette.primaryStart,
     fontSize: 14,
     fontWeight: '700',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 50 : 20,
+    right: 20,
+    zIndex: 1000,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 

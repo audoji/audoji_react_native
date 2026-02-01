@@ -7,11 +7,12 @@ export interface LoginRequest {
 }
 
 export interface RegisterRequest {
-  userName: string;
-  email: string;
-  password: string;
-  role: string;
+  firstName: string;
+  lastName?: string;
+  email?: string;
   phone_number?: string;
+  password?: string;
+  role: string;
   year_of_birth?: number;
   terms_privacy: boolean;
 }
@@ -63,6 +64,11 @@ class AuthService {
       const response = await apiClient.post('/auth/login', credentials);
       const { user, token, refreshToken } = response.data.data;
       
+      // Validate token exists before storing
+      if (!token) {
+        throw new Error('Login successful but no token received from server');
+      }
+      
       // Store tokens securely
       await storeToken(token);
       if (refreshToken) {
@@ -78,7 +84,44 @@ class AuthService {
   async register(userData: RegisterRequest): Promise<AuthResponse> {
     try {
       const response = await apiClient.post('/auth/createUser', userData);
-      const { user, token, refreshToken } = response.data.data;
+      
+      // Log response structure for debugging
+      console.log('Registration response:', JSON.stringify(response.data, null, 2));
+      
+      // Handle different response structures
+      const responseData = response.data?.data || response.data;
+      const { user, token, refreshToken } = responseData || {};
+      
+      // If no token in response, user needs to login separately
+      // This can happen if the backend createUser endpoint doesn't return tokens
+      if (!token) {
+        console.warn('No token in registration response, attempting auto-login...');
+        
+        // Attempt to login automatically if email and password are provided
+        if (userData.email && userData.password) {
+          try {
+            const loginResponse = await this.login({
+              email: userData.email,
+              password: userData.password,
+            });
+            return loginResponse;
+          } catch (loginError: any) {
+            throw new Error(
+              'Registration successful, but automatic login failed. Please login manually. ' +
+              (loginError.message || '')
+            );
+          }
+        } else {
+          throw new Error(
+            'Registration successful but no token received. Please login to continue.'
+          );
+        }
+      }
+      
+      // Validate token exists before storing
+      if (!token || typeof token !== 'string') {
+        throw new Error('Registration successful but invalid token received from server');
+      }
       
       // Store tokens securely
       await storeToken(token);

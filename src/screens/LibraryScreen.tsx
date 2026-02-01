@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   ActivityIndicator,
   Platform,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchBar from '../components/SearchBar';
@@ -16,7 +17,9 @@ import AudojiCard, { Audoji } from '../components/AudojiCard';
 import MiniAudioPlayer from '../components/MiniAudioPlayer';
 import { audojiService, favoriteService } from '../services/api';
 import { useAudioPlayer } from '../contexts/AudioPlayerContext';
+import { useAuth } from '../contexts/AuthContext';
 import { theme } from '../config/theme';
+import { normalizeUrl } from '../utils/urlUtils';
 
 // Import navigation - webpack will alias to stubs on web
 import { useNavigation } from '@react-navigation/native';
@@ -32,16 +35,16 @@ type NavigationProp = CompositeNavigationProp<
 
 const CATEGORIES = [
   'All Audojis',
+  'Hello',
+  'Sorry',
   'BRB',
   'BREAK-UP',
   'CALL',
-  'Hello',
   'Goodbye',
   'Yes',
   'No',
   "I'm good",
   'Thank You',
-  'Sorry',
   'Love You',
   'Miss You',
   "I Don't Know",
@@ -74,6 +77,9 @@ const LibraryScreen: React.FC = () => {
   
   // Global audio player context
   const { state, playTrack, isTrackPlaying } = useAudioPlayer();
+  
+  // Auth context to check if user is authenticated
+  const { isAuthenticated } = useAuth();
 
   // Refs to prevent duplicate calls
   const fetchingRef = useRef(false);
@@ -81,6 +87,32 @@ const LibraryScreen: React.FC = () => {
   const loadMoreRef = useRef(false);
   const loadingRef = useRef(false);
   const refreshingRef = useRef(false);
+
+  // Fetch favorites and create a Set of favorite IDs
+  const fetchFavoriteIds = useCallback(async (): Promise<Set<string>> => {
+    if (!isAuthenticated) {
+      return new Set<string>();
+    }
+
+    try {
+      const favorites = await favoriteService.getFavorites();
+      // Extract audoji IDs from favorites, handling both _id and id fields
+      const favoriteIds = new Set<string>();
+      favorites.forEach((favorite) => {
+        if (favorite.audoji) {
+          const audoji = favorite.audoji as any;
+          const audojiId = audoji._id || audoji.id;
+          if (audojiId) {
+            favoriteIds.add(audojiId);
+          }
+        }
+      });
+      return favoriteIds;
+    } catch (error) {
+      console.error('Error fetching favorites:', error);
+      return new Set<string>();
+    }
+  }, [isAuthenticated]);
 
   // Fetch audojis - stable callback that doesn't depend on state
   const fetchAudojis = useCallback(async (
@@ -109,10 +141,18 @@ const LibraryScreen: React.FC = () => {
         limit: 20,
       };
 
-      const response = await audojiService.getAllAudojis(params);
+      // Fetch audojis and favorites in parallel
+      const [response, favoriteIds] = await Promise.all([
+        audojiService.getAllAudojis(params),
+        fetchFavoriteIds(),
+      ]);
 
       if (response.data && Array.isArray(response.data)) {
-        const newAudojis = response.data;
+        // Merge favorite status into audojis
+        const newAudojis = response.data.map(audoji => ({
+          ...audoji,
+          isFavorite: favoriteIds.has(audoji.id),
+        }));
 
         if (append) {
           setAudojis(prev => [...prev, ...newAudojis]);
@@ -134,7 +174,7 @@ const LibraryScreen: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []); // No dependencies - stable callback
+  }, [fetchFavoriteIds]); // Include fetchFavoriteIds in dependencies
 
   // Update playing state when audio player state changes
   useEffect(() => {
@@ -156,7 +196,16 @@ const LibraryScreen: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Handle search
+  // Refresh favorites when authentication status changes
+  useEffect(() => {
+    // If we have audojis loaded and auth status changes, refresh to update favorite status
+    if (audojis.length > 0) {
+      fetchAudojis(searchQuery, selectedCategory, page, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
+
+  // Handle search - debounced by SearchBar component
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
     setPage(1);
@@ -212,10 +261,10 @@ const LibraryScreen: React.FC = () => {
   const handlePlay = useCallback(async (audoji: Audoji) => {
     const audioTrack = {
       id: audoji.id,
-      url: audoji.audojiUrl,
+      url: normalizeUrl(audoji.audojiUrl),
       title: audoji.title,
       artist: audoji.artist,
-      artwork: audoji.coverImage,
+      artwork: normalizeUrl(audoji.coverImage),
     };
     
     await playTrack(audioTrack);
@@ -223,6 +272,37 @@ const LibraryScreen: React.FC = () => {
 
   // Handle favorite
   const handleFavorite = useCallback(async (audoji: Audoji) => {
+    // Show sign-in prompt if not authenticated
+    if (!isAuthenticated) {
+      Alert.alert(
+        'Sign In Required',
+        'Please sign in to add audojis to your favorites.',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+          },
+          {
+            text: 'Sign In',
+            onPress: () => {
+              // Navigate to Auth screen (Login)
+              // Navigation structure: RootStack -> MainNavigator -> MainTabs -> LibraryScreen
+              // We need to go up to RootStack to access Auth
+              try {
+                const rootNavigation = navigation.getParent()?.getParent()?.getParent();
+                if (rootNavigation) {
+                  (rootNavigation as any).navigate('Auth', { screen: 'Login' });
+                }
+              } catch (error) {
+                console.error('Error navigating to Auth:', error);
+              }
+            },
+          },
+        ]
+      );
+      return;
+    }
+
     try {
       if (audoji.isFavorite) {
         // Remove from favorites
@@ -261,7 +341,7 @@ const LibraryScreen: React.FC = () => {
         );
       });
     }
-  }, []);
+  }, [isAuthenticated, navigation]);
 
   // Handle share
   const handleShare = useCallback((audoji: Audoji) => {
@@ -283,33 +363,23 @@ const LibraryScreen: React.FC = () => {
     }
   }, [navigation]);
 
-  // Render list header (search, categories, instruction banner) - memoized to prevent re-creation
-  const renderListHeader = useCallback(() => (
-    <View style={styles.listHeader}>
-      <SearchBar
-        placeholder="Search"
-        onSearch={handleSearch}
-        value={searchQuery}
-      />
-      
-      <CategoryTabs
-        categories={CATEGORIES}
-        selectedCategory={selectedCategory}
-        onCategorySelect={handleCategoryChange}
-      />
-    </View>
-  ), [handleSearch, handleCategoryChange, selectedCategory, searchQuery]);
+  // Memoize search and category handlers to prevent SearchBar re-renders
+  const memoizedHandleSearch = useCallback((query: string) => {
+    handleSearch(query);
+  }, [handleSearch]);
+
+  const memoizedHandleCategoryChange = useCallback((category: string) => {
+    handleCategoryChange(category);
+  }, [handleCategoryChange]);
 
   // Render audoji item - memoized to prevent re-creation
-  const renderAudoji = useCallback(({ item, index }: { item: Audoji; index: number }) => (
-    <View style={[styles.cardContainer, index % 2 === 1 && styles.cardContainerRight]}>
-      <AudojiCard
-        audoji={item}
-        onPlay={handlePlay}
-        onFavorite={handleFavorite}
-        onShare={handleShare}
-      />
-    </View>
+  const renderAudoji = useCallback(({ item }: { item: Audoji }) => (
+    <AudojiCard
+      audoji={item}
+      onPlay={handlePlay}
+      onFavorite={handleFavorite}
+      onShare={handleShare}
+    />
   ), [handlePlay, handleFavorite, handleShare]);
 
   // Render footer - memoized to prevent re-creation
@@ -348,15 +418,26 @@ const LibraryScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScreenHeader
-        title="Audoji"
+        title="Discover"
         showProfileButton={true}
         onProfilePress={handleNavigateToProfile}
       />
+      <View style={styles.searchSection}>
+        <SearchBar
+          placeholder="Search"
+          onSearch={memoizedHandleSearch}
+          value={searchQuery}
+        />
+        <CategoryTabs
+          categories={CATEGORIES}
+          selectedCategory={selectedCategory}
+          onCategorySelect={memoizedHandleCategoryChange}
+        />
+      </View>
       <FlatList
         data={audojis}
         renderItem={renderAudoji}
         keyExtractor={keyExtractor}
-        ListHeaderComponent={renderListHeader}
         ListFooterComponent={renderFooter}
         ListEmptyComponent={renderEmpty}
         onRefresh={handleRefresh}
@@ -364,8 +445,6 @@ const LibraryScreen: React.FC = () => {
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.5}
         showsVerticalScrollIndicator={false}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
         style={styles.list}
         contentContainerStyle={contentContainerStyle}
         removeClippedSubviews={true}
@@ -394,17 +473,7 @@ const styles = StyleSheet.create({
   listWithPlayer: {
     paddingBottom: 96, // Add padding when mini player is visible
   },
-  row: {
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-  },
-  cardContainer: {
-    flex: 0.48,
-  },
-  cardContainerRight: {
-    marginLeft: 8,
-  },
-  listHeader: {
+  searchSection: {
     backgroundColor: theme.colors.background.primary,
     paddingBottom: 8,
   },

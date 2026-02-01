@@ -4,14 +4,13 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Image,
-  Dimensions,
+  Share,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
 import { theme } from '../config/theme';
-
-const { width } = Dimensions.get('window');
-const cardWidth = (width - 48) / 2; // 2 columns with 16px margins and 16px gap
+import { SITE_URL } from '../config/environment';
 
 export interface Audoji {
   id: string;
@@ -24,13 +23,19 @@ export interface Audoji {
   isFavorite?: boolean;
   isPlaying?: boolean;
   link?: string;
+  owner?: {
+    _id?: string;
+    userName?: string;
+    name?: string;
+    email?: string;
+  };
 }
 
 interface AudojiCardProps {
   audoji: Audoji;
   onPlay: (audoji: Audoji) => void;
   onFavorite: (audoji: Audoji) => void;
-  onShare: (audoji: Audoji) => void;
+  onShare?: (audoji: Audoji) => void;
 }
 
 const AudojiCard: React.FC<AudojiCardProps> = ({
@@ -47,55 +52,46 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
     onFavorite(audoji);
   };
 
-  const handleSharePress = () => {
-    onShare(audoji);
-  };
-  return (
-    <View style={styles.container}>
-      {/* Cover Image */}
-      <TouchableOpacity onPress={handlePlayPress} activeOpacity={0.8}>
-        <View style={styles.imageContainer}>
-          {audoji.coverImage ? (
-            <Image source={{ uri: audoji.coverImage }} style={styles.image} />
-          ) : (
-            <View style={styles.placeholderImage}>
-              <Icon name="musical-notes" size={32} color={theme.colors.text.muted} />
-            </View>
-          )}
-          
-          {/* Play overlay */}
-          <View style={styles.playOverlay}>
-            <View style={styles.playButton}>
-              <Icon 
-                name={audoji.isPlaying ? 'pause' : 'play'} 
-                size={20} 
-                color="#fff" 
-              />
-            </View>
-          </View>
-          
-          {/* Mood badge */}
-          {audoji.mood && typeof audoji.mood === 'string' && audoji.mood.trim().length > 0 && (
-            <View style={styles.moodBadge}>
-              <Text style={styles.moodText}>{audoji.mood}</Text>
-            </View>
-          )}
-        </View>
-      </TouchableOpacity>
+  const handleSharePress = async () => {
+    try {
+      // Build the site URL with audoji ID
+      const shareUrl = `${SITE_URL}/single-audoji?search=${audoji.id}`;
+      
+      const shareOptions = Platform.OS === 'ios' 
+        ? { url: shareUrl }
+        : { message: shareUrl };
 
-      {/* Content */}
+      const result = await Share.share(shareOptions);
+      
+      // Only call onShare callback if share was successful (not dismissed)
+      if (result.action === Share.sharedAction && onShare) {
+        onShare(audoji);
+      }
+    } catch (error) {
+      console.error('Error sharing audoji:', error);
+    }
+  };
+
+  return (
+    <TouchableOpacity 
+      style={styles.container} 
+      onPress={handleSharePress} 
+      activeOpacity={0.7}
+    >
+      {/* Content - Title and Lyrics */}
       <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={styles.title} numberOfLines={1}>
           {audoji.title || ''}
         </Text>
-        <Text style={styles.artist} numberOfLines={1}>
-          {audoji.artist || ''}
-        </Text>
-        
         {audoji.lyric && (
-          <Text style={styles.lyric} numberOfLines={2}>
+          <Text style={styles.lyric} numberOfLines={1}>
             "{audoji.lyric}"
           </Text>
+        )}
+        {audoji.mood && typeof audoji.mood === 'string' && audoji.mood.trim().length > 0 && (
+          <View style={styles.moodBadge}>
+            <Text style={styles.moodText}>{audoji.mood}</Text>
+          </View>
         )}
       </View>
 
@@ -104,126 +100,128 @@ const AudojiCard: React.FC<AudojiCardProps> = ({
         <TouchableOpacity 
           onPress={handleFavoritePress} 
           style={styles.actionButton}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Icon 
             name={audoji.isFavorite ? 'heart' : 'heart-outline'} 
             size={20} 
-            color={audoji.isFavorite ? theme.colors.primary[50] : theme.colors.text.secondary} 
+            color={audoji.isFavorite ? theme.colors.primary[100] : theme.colors.text.secondary} 
           />
         </TouchableOpacity>
         
         <TouchableOpacity 
           onPress={handleSharePress} 
           style={styles.actionButton}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Icon name="share-outline" size={20} color={theme.colors.text.secondary} />
         </TouchableOpacity>
       </View>
-    </View>
+
+      {/* Play Button and Owner */}
+      <View style={styles.playSection}>
+        <TouchableOpacity onPress={handlePlayPress} activeOpacity={0.8}>
+          <LinearGradient
+            colors={['#FF6652', '#CE72FF']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.playButton}
+          >
+            <Icon 
+              name={audoji.isPlaying ? 'pause' : 'play'} 
+              size={18} 
+              color="#fff" 
+            />
+          </LinearGradient>
+        </TouchableOpacity>
+        {audoji.owner?.userName && (
+          <Text style={styles.ownerName} numberOfLines={1}>
+            {audoji.owner.userName}
+          </Text>
+        )}
+      </View>
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    width: cardWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: theme.colors.background.card,
     borderRadius: 12,
-    marginBottom: 16,
+    marginBottom: 12,
+    marginHorizontal: 6,
+    paddingVertical: 12,
+    paddingLeft: 12,
+    paddingRight: 8,
     borderWidth: 1,
     borderColor: theme.colors.background.border,
-    shadowColor: '#000',
+    shadowColor: '#2B2B2B',
     shadowOffset: {
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  imageContainer: {
-    position: 'relative',
-    width: '100%',
-    height: cardWidth,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-    overflow: 'hidden',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
-  },
-  placeholderImage: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: theme.colors.background.secondary,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  playOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 4,
   },
   playButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: theme.colors.primary[50],
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  moodBadge: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  moodText: {
-    color: '#ffffff',
-    fontSize: 10,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+  playSection: {
+    alignItems: 'center',
+    marginLeft: 12,
   },
   content: {
-    padding: 12,
+    flex: 1,
+    marginRight: 8,
   },
   title: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.colors.text.primary,
-    marginBottom: 4,
-    lineHeight: 18,
+    marginBottom: 2,
   },
-  artist: {
-    fontSize: 12,
+  ownerName: {
+    fontSize: 10,
     color: theme.colors.text.secondary,
-    marginBottom: 6,
+    marginTop: 4,
+    textAlign: 'center',
   },
   lyric: {
     fontSize: 11,
     color: theme.colors.text.muted,
     fontStyle: 'italic',
-    lineHeight: 14,
+    marginBottom: 4,
+  },
+  moodBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(43, 43, 43, 0.6)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+    marginTop: 2,
+  },
+  moodText: {
+    color: '#ffffff',
+    fontSize: 9,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   actions: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+    alignItems: 'center',
+    marginRight: 10,
+    gap: 4,
   },
   actionButton: {
-    padding: 4,
+    padding: 6,
   },
 });
 

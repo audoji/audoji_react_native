@@ -1,8 +1,8 @@
 {
   "fill" : {
     "linear-gradient" : [
-      "display-p3:0.75939,0.46506,0.96997,1.00000",
-      "display-p3:0.92901,0.43858,0.35506,1.00000"
+      "display-p3:0.92901,0.43858,0.35506,1.00000",
+      "display-p3:0.75939,0.46506,0.96997,1.00000"
     ],
     "orientation" : {
       "start" : {
@@ -19,21 +19,23 @@
     {
       "layers" : [
         {
-          "image-name" : "Group 1.png",
-          "name" : "Group 1",
+          "image-name" : "music_symbole 2.svg",
+          "name" : "music_symbole 2",
           "position" : {
-            "scale" : 2,
+            "scale" : 8,
             "translation-in-points" : [
               0,
-              -22.7578125
+              0
             ]
           }
         }
       ],
+      "lighting" : "individual",
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
       },
+      "specular" : false,
       "translucency" : {
         "enabled" : true,
         "value" : 0.5
@@ -41,6 +43,9 @@
     }
   ],
   "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
     "squares" : "shared"
   }
 }

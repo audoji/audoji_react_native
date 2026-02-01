@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
   View,
   TextInput,
@@ -14,23 +14,69 @@ interface SearchBarProps {
   onSearch: (query: string) => void;
   onClear?: () => void;
   autoFocus?: boolean;
+  debounceMs?: number;
+  searchOnSubmit?: boolean;
 }
 
-const SearchBar: React.FC<SearchBarProps> = ({
+const SearchBarComponent: React.FC<SearchBarProps> = ({
   placeholder = 'Search...',
   value = '',
   onSearch,
   onClear,
   autoFocus = false,
+  debounceMs = 500,
+  searchOnSubmit = false,
 }) => {
   const [searchQuery, setSearchQuery] = useState(value);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync internal state with prop value
+  useEffect(() => {
+    setSearchQuery(value);
+  }, [value]);
+
+  // Cleanup debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleChangeText = useCallback((text: string) => {
     setSearchQuery(text);
-    onSearch(text);
-  }, [onSearch]);
+    
+    // Clear existing timer
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    // If searchOnSubmit is true, don't search on change
+    if (searchOnSubmit) {
+      return;
+    }
+
+    // Debounce the search call
+    debounceTimerRef.current = setTimeout(() => {
+      onSearch(text);
+    }, debounceMs);
+  }, [onSearch, debounceMs, searchOnSubmit]);
+
+  const handleSubmit = useCallback(() => {
+    // Clear any pending debounced search
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    // Trigger search immediately on submit
+    onSearch(searchQuery);
+  }, [onSearch, searchQuery]);
 
   const handleClear = useCallback(() => {
+    // Clear debounce timer
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
     setSearchQuery('');
     onSearch('');
     onClear?.();
@@ -46,9 +92,11 @@ const SearchBar: React.FC<SearchBarProps> = ({
           placeholderTextColor={theme.colors.text.muted}
           value={searchQuery}
           onChangeText={handleChangeText}
+          onSubmitEditing={handleSubmit}
           autoFocus={autoFocus}
           returnKeyType="search"
           clearButtonMode="never"
+          blurOnSubmit={false}
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity onPress={handleClear} style={styles.clearButton}>
@@ -59,6 +107,8 @@ const SearchBar: React.FC<SearchBarProps> = ({
     </View>
   );
 };
+
+const SearchBar = React.memo(SearchBarComponent);
 
 const styles = StyleSheet.create({
   container: {

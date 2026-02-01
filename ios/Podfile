@@ -5,6 +5,9 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
+# react-native-permissions setup
+require_relative '../node_modules/react-native-permissions/scripts/setup'
+
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
@@ -17,10 +20,15 @@ end
 target 'AudojiReactNative' do
   config = use_native_modules!
 
+  # Configure only the permissions we use to keep the build lean.
+  setup_permissions([
+    'Microphone',
+  ])
+
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
-    :app_path => "#{Pod::Config.instance.installation_root}/..",
+    :app_path => File.expand_path('..', __dir__),
     :hermes_enabled => false
   )
 
@@ -45,7 +53,6 @@ end
 
 # iMessage Extension Target
 target 'AudojiMessagesExtension' do
-  # iMessage extensions don't need React Native dependencies
+  # iMessage extension doesn't need React Native dependencies
   # Add any specific pods needed for the extension here if needed
-  # (e.g., networking libraries, image loading, etc.)
 end

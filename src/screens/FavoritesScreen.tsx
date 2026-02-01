@@ -6,6 +6,7 @@ import {
   StyleSheet,
   SafeAreaView,
   ActivityIndicator,
+  TouchableOpacity,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import ScreenHeader from '../components/ScreenHeader';
@@ -16,6 +17,18 @@ import { favoriteService } from '../services/api';
 import { useAudioPlayer } from '../contexts/AudioPlayerContext';
 import { useAuth } from '../contexts/AuthContext';
 import { theme } from '../config/theme';
+import { normalizeUrl } from '../utils/urlUtils';
+// Import navigation - webpack will alias to stubs on web
+import { useNavigation, CommonActions } from '@react-navigation/native';
+import { CompositeNavigationProp } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { MainTabParamList, MainStackParamList } from '../navigation/MainNavigator';
+
+type NavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainTabParamList, 'Favorites'>,
+  NativeStackNavigationProp<MainStackParamList>
+>;
 
 const FavoritesScreen: React.FC = () => {
   const [audojis, setAudojis] = useState<Audoji[]>([]);
@@ -29,6 +42,9 @@ const FavoritesScreen: React.FC = () => {
   
   // Auth context
   const { isAuthenticated } = useAuth();
+
+  // Navigation - returns null on web due to webpack alias
+  const navigation = useNavigation<NavigationProp>();
 
   // Refs to prevent duplicate calls
   const fetchingRef = useRef(false);
@@ -154,10 +170,10 @@ const FavoritesScreen: React.FC = () => {
   const handlePlay = useCallback(async (audoji: Audoji) => {
     const audioTrack = {
       id: audoji.id,
-      url: audoji.audojiUrl,
+      url: normalizeUrl(audoji.audojiUrl),
       title: audoji.title,
       artist: audoji.artist,
-      artwork: audoji.coverImage,
+      artwork: normalizeUrl(audoji.coverImage),
     };
     
     await playTrack(audioTrack);
@@ -190,27 +206,59 @@ const FavoritesScreen: React.FC = () => {
     // Implement sharing functionality
   }, []);
 
-  // Render list header (search)
-  const renderListHeader = useCallback(() => (
-    <View style={styles.listHeader}>
-      <SearchBar
-        placeholder="Search favorites"
-        onSearch={handleSearch}
-        value={searchQuery}
-      />
-    </View>
-  ), [handleSearch, searchQuery]);
+  // Handle navigate to profile
+  const handleNavigateToProfile = useCallback(() => {
+    if (!navigation) {
+      // On web, navigation is not available
+      return;
+    }
+    const parent = navigation.getParent();
+    if (parent) {
+      parent.navigate('Profile');
+    } else {
+      // Fallback: try direct navigation
+      (navigation as any).navigate('Profile');
+    }
+  }, [navigation]);
+
+  // Handle navigate to sign in
+  const handleNavigateToSignIn = useCallback(() => {
+    try {
+      // Use CommonActions to navigate to root level Auth screen
+      // This works across nested navigators
+      navigation.dispatch(
+        CommonActions.navigate({
+          name: 'Auth',
+          params: { screen: 'Login' },
+        })
+      );
+    } catch (error) {
+      console.error('Error navigating to Auth:', error);
+      // Fallback: try getting root navigator
+      try {
+        const rootNavigation = navigation.getParent()?.getParent()?.getParent();
+        if (rootNavigation) {
+          (rootNavigation as any).navigate('Auth', { screen: 'Login' });
+        }
+      } catch (fallbackError) {
+        console.error('Fallback navigation also failed:', fallbackError);
+      }
+    }
+  }, [navigation]);
+
+  // Memoize search handler to prevent SearchBar re-renders
+  const memoizedHandleSearch = useCallback((query: string) => {
+    handleSearch(query);
+  }, [handleSearch]);
 
   // Render audoji item
-  const renderAudoji = useCallback(({ item, index }: { item: Audoji; index: number }) => (
-    <View style={[styles.cardContainer, index % 2 === 1 && styles.cardContainerRight]}>
-      <AudojiCard
-        audoji={item}
-        onPlay={handlePlay}
-        onFavorite={handleFavorite}
-        onShare={handleShare}
-      />
-    </View>
+  const renderAudoji = useCallback(({ item }: { item: Audoji }) => (
+    <AudojiCard
+      audoji={item}
+      onPlay={handlePlay}
+      onFavorite={handleFavorite}
+      onShare={handleShare}
+    />
   ), [handlePlay, handleFavorite, handleShare]);
 
   // Render footer
@@ -239,9 +287,17 @@ const FavoritesScreen: React.FC = () => {
               ? 'Try a different search term' 
               : 'Tap the heart icon on any Audoji to add it to your favorites'}
         </Text>
+        {!isAuthenticated && (
+          <TouchableOpacity
+            style={styles.signInButton}
+            onPress={handleNavigateToSignIn}
+          >
+            <Text style={styles.signInButtonText}>Sign In</Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
-  }, [loading, refreshing, searchQuery, isAuthenticated]);
+  }, [loading, refreshing, searchQuery, isAuthenticated, handleNavigateToSignIn]);
 
   const keyExtractor = useCallback((item: Audoji, index: number) => item.id || `audoji-${index}`, []);
 
@@ -252,19 +308,27 @@ const FavoritesScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScreenHeader title="Favorites" />
+      <ScreenHeader
+        title="Favorites"
+        showProfileButton={true}
+        onProfilePress={handleNavigateToProfile}
+      />
+      <View style={styles.searchSection}>
+        <SearchBar
+          placeholder="Search favorites"
+          onSearch={memoizedHandleSearch}
+          value={searchQuery}
+        />
+      </View>
       <FlatList
         data={audojis}
         renderItem={renderAudoji}
         keyExtractor={keyExtractor}
-        ListHeaderComponent={renderListHeader}
         ListFooterComponent={renderFooter}
         ListEmptyComponent={renderEmpty}
         onRefresh={handleRefresh}
         refreshing={refreshing}
         showsVerticalScrollIndicator={false}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
         style={styles.list}
         contentContainerStyle={contentContainerStyle}
         removeClippedSubviews={true}
@@ -292,17 +356,7 @@ const styles = StyleSheet.create({
   listWithPlayer: {
     paddingBottom: 96,
   },
-  row: {
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-  },
-  cardContainer: {
-    flex: 0.48,
-  },
-  cardContainerRight: {
-    marginLeft: 8,
-  },
-  listHeader: {
+  searchSection: {
     backgroundColor: theme.colors.background.primary,
     paddingBottom: 8,
   },
@@ -329,6 +383,20 @@ const styles = StyleSheet.create({
     color: theme.colors.text.secondary,
     textAlign: 'center',
     lineHeight: 20,
+    marginBottom: 24,
+  },
+  signInButton: {
+    backgroundColor: theme.colors.primary[100],
+    borderRadius: 8,
+    padding: 16,
+    paddingHorizontal: 32,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  signInButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
 

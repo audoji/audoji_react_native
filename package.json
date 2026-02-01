@@ -1,5 +1,5 @@
 {
-  "name": "AudojiReactNative",
+  "name": "Audoji",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -25,12 +25,11 @@
     "react-dom": "^19.0.0",
     "react-native": "0.79.2",
     "react-native-audio-recorder-player": "^3.6.12",
-    "react-native-config": "^1.5.5",
     "react-native-gesture-handler": "^2.25.0",
     "react-native-keychain": "^10.0.0",
+    "react-native-linear-gradient": "^2.8.3",
     "react-native-permissions": "^5.4.0",
     "react-native-reanimated": "^3.17.5",
-    "react-native-linear-gradient": "^2.8.3",
     "react-native-safe-area-context": "^5.4.1",
     "react-native-screens": "^4.10.0",
     "react-native-svg": "^15.12.0",

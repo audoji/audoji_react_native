@@ -65,7 +65,20 @@ const useFileUpload = (): UseFileUploadReturn => {
         });
       }, 500);
 
-      const response = await recordingService.uploadRecording(audioFile);
+      // Use the new transcription endpoint (/audoji/transcribe) via getTranscription().
+      // Keep returning UploadRecordingResponse for compatibility with existing callers.
+      const transcriptionData = await recordingService.getTranscription(audioFile);
+      const response: UploadRecordingResponse = {
+        success: true,
+        data: {
+          audioUrl: transcriptionData.file || '',
+          transcription: transcriptionData.transcription,
+          duration: 0,
+          fileSize: 0,
+          format: 'm4a',
+        },
+        message: 'Recording transcribed successfully',
+      };
 
       // Clear progress interval and set to 100%
       clearInterval(progressInterval);

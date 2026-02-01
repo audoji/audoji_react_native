@@ -94,8 +94,9 @@ if (typeof window !== 'undefined') {
         return Promise.resolve(false);
       }
     },
-    resetInternetCredentials: (server) => {
+    resetInternetCredentials: (server, options) => {
       try {
+        // Remove token from localStorage (ignore options for web)
         localStorage.removeItem(server);
         return Promise.resolve();
       } catch (error) {

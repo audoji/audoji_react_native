@@ -53,7 +53,11 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
     seekTo(seekPosition);
   };
 
-  const progress = duration > 0 ? (position / duration) * 100 : 0;
+  // Calculate progress percentage, ensuring it reaches 100% when track ends
+  // Clamp to 0-100 range and handle edge cases
+  const progress = duration > 0 
+    ? Math.min(100, Math.max(0, (position / duration) * 100))
+    : 0;
 
   if (isMinimized) {
     return (

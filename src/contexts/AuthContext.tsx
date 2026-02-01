@@ -107,7 +107,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       
       const token = await getToken();
       if (!token) {
-        console.log('No token found, logging out');
         dispatch({ type: 'AUTH_LOGOUT' });
         return;
       }
@@ -151,12 +150,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async (): Promise<void> => {
     try {
-      await authService.logout();
+      // Update state first to prevent checkAuthStatus from running
       dispatch({ type: 'AUTH_LOGOUT' });
+      
+      // Clear all tokens from storage
+      // Note: This also logs out the keyboard extension since both use the same
+      // shared keychain with accessGroup 'com.audoji.audoji'
+      await clearAllTokens();
     } catch (error: any) {
-      console.error('Logout error:', error);
-      // Force logout even if API call fails
+      console.error('Error during logout:', error);
+      // Force logout even if token clearing fails - ensure state is updated
       dispatch({ type: 'AUTH_LOGOUT' });
+      // Try to clear tokens one more time in case of failure
+      try {
+        await clearAllTokens();
+      } catch (retryError) {
+        console.error('Failed to clear tokens on retry:', retryError);
+      }
     }
   };
 

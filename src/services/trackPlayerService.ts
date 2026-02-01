@@ -2,39 +2,97 @@ import TrackPlayer, { Event, RepeatMode } from 'react-native-track-player';
 
 // Track Player service for handling background events
 const trackPlayerService = async () => {
-  TrackPlayer.addEventListener(Event.RemotePlay, () => {
-    TrackPlayer.play();
+  // Remote control events (lock screen, notification controls, etc.)
+  TrackPlayer.addEventListener(Event.RemotePlay, async () => {
+    try {
+      await TrackPlayer.play();
+    } catch (error) {
+      console.error('Error handling remote play:', error);
+    }
   });
 
-  TrackPlayer.addEventListener(Event.RemotePause, () => {
-    TrackPlayer.pause();
+  TrackPlayer.addEventListener(Event.RemotePause, async () => {
+    try {
+      await TrackPlayer.pause();
+    } catch (error) {
+      console.error('Error handling remote pause:', error);
+    }
   });
 
-  TrackPlayer.addEventListener(Event.RemoteStop, () => {
-    TrackPlayer.stop();
+  TrackPlayer.addEventListener(Event.RemoteStop, async () => {
+    try {
+      await TrackPlayer.stop();
+    } catch (error) {
+      console.error('Error handling remote stop:', error);
+    }
   });
 
-  TrackPlayer.addEventListener(Event.RemoteNext, () => {
-    TrackPlayer.skipToNext();
+  TrackPlayer.addEventListener(Event.RemoteNext, async () => {
+    try {
+      await TrackPlayer.skipToNext();
+    } catch (error) {
+      console.error('Error handling remote next:', error);
+    }
   });
 
-  TrackPlayer.addEventListener(Event.RemotePrevious, () => {
-    TrackPlayer.skipToPrevious();
+  TrackPlayer.addEventListener(Event.RemotePrevious, async () => {
+    try {
+      await TrackPlayer.skipToPrevious();
+    } catch (error) {
+      console.error('Error handling remote previous:', error);
+    }
   });
 
-  TrackPlayer.addEventListener(Event.RemoteSeek, (event: any) => {
-    TrackPlayer.seekTo(event.position);
+  TrackPlayer.addEventListener(Event.RemoteSeek, async (event: any) => {
+    try {
+      await TrackPlayer.seekTo(event.position);
+    } catch (error) {
+      console.error('Error handling remote seek:', error);
+    }
   });
 
+  // Handle audio ducking (when other apps interrupt playback)
+  TrackPlayer.addEventListener(Event.RemoteDuck, async (event: any) => {
+    try {
+      if (event.paused) {
+        // Another app started playing audio - pause our playback
+        await TrackPlayer.pause();
+      } else if (event.permanent) {
+        // Permanent interruption - stop playback
+        await TrackPlayer.stop();
+      } else {
+        // Temporary interruption ended - resume playback
+        await TrackPlayer.play();
+      }
+    } catch (error) {
+      console.error('Error handling remote duck:', error);
+    }
+  });
+
+  // Playback events
   TrackPlayer.addEventListener(Event.PlaybackQueueEnded, (event: any) => {
     if (event.track) {
-      // Handle queue ended
       console.log('Playback queue ended');
     }
   });
 
   TrackPlayer.addEventListener(Event.PlaybackError, (event: any) => {
-    console.error('Playback error:', event);
+    // Extract error message for cleaner logging
+    const errorData = event?.error;
+    const errorMessage = typeof errorData === 'string' 
+      ? errorData 
+      : errorData?.message || event?.message || 'Unknown playback error';
+    
+    // Log error details without the full event object to reduce noise
+    console.error('Playback error:', errorMessage);
+    // Optionally retry playback on error
+    // TrackPlayer.retry();
+  });
+
+  TrackPlayer.addEventListener(Event.PlaybackActiveTrackChanged, (event: any) => {
+    if (event.track) {
+      console.log('Active track changed:', event.track.title);
+    }
   });
 };
 

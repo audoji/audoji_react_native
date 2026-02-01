@@ -1,11 +1,13 @@
-import React, { createContext, useContext, useReducer, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useCallback, useState, useEffect } from 'react';
 import TrackPlayer, { 
   State, 
   Event, 
   Track, 
   useTrackPlayerEvents,
   useProgress,
-  usePlaybackState 
+  usePlaybackState,
+  useActiveTrack,
+  RepeatMode
 } from 'react-native-track-player';
 
 // Types
@@ -33,78 +35,6 @@ export interface AudioPlayerState {
   error: string | null;
 }
 
-// Actions
-type AudioPlayerAction =
-  | { type: 'SET_CURRENT_TRACK'; payload: AudioTrack | null }
-  | { type: 'SET_QUEUE'; payload: AudioTrack[] }
-  | { type: 'ADD_TO_QUEUE'; payload: AudioTrack }
-  | { type: 'REMOVE_FROM_QUEUE'; payload: string }
-  | { type: 'SET_PLAYING'; payload: boolean }
-  | { type: 'SET_PAUSED'; payload: boolean }
-  | { type: 'SET_LOADING'; payload: boolean }
-  | { type: 'SET_POSITION'; payload: number }
-  | { type: 'SET_DURATION'; payload: number }
-  | { type: 'SET_BUFFERED_POSITION'; payload: number }
-  | { type: 'SET_VOLUME'; payload: number }
-  | { type: 'SET_REPEAT_MODE'; payload: 'off' | 'track' | 'queue' }
-  | { type: 'SET_SHUFFLE_MODE'; payload: boolean }
-  | { type: 'SET_ERROR'; payload: string | null }
-  | { type: 'RESET_PLAYER' };
-
-// Initial state
-const initialState: AudioPlayerState = {
-  currentTrack: null,
-  queue: [],
-  isPlaying: false,
-  isPaused: false,
-  isLoading: false,
-  position: 0,
-  duration: 0,
-  bufferedPosition: 0,
-  volume: 1,
-  repeatMode: 'off',
-  shuffleMode: false,
-  error: null,
-};
-
-// Reducer
-const audioPlayerReducer = (state: AudioPlayerState, action: AudioPlayerAction): AudioPlayerState => {
-  switch (action.type) {
-    case 'SET_CURRENT_TRACK':
-      return { ...state, currentTrack: action.payload };
-    case 'SET_QUEUE':
-      return { ...state, queue: action.payload };
-    case 'ADD_TO_QUEUE':
-      return { ...state, queue: [...state.queue, action.payload] };
-    case 'REMOVE_FROM_QUEUE':
-      return { ...state, queue: state.queue.filter(track => track.id !== action.payload) };
-    case 'SET_PLAYING':
-      return { ...state, isPlaying: action.payload, isPaused: !action.payload };
-    case 'SET_PAUSED':
-      return { ...state, isPaused: action.payload, isPlaying: !action.payload };
-    case 'SET_LOADING':
-      return { ...state, isLoading: action.payload };
-    case 'SET_POSITION':
-      return { ...state, position: action.payload };
-    case 'SET_DURATION':
-      return { ...state, duration: action.payload };
-    case 'SET_BUFFERED_POSITION':
-      return { ...state, bufferedPosition: action.payload };
-    case 'SET_VOLUME':
-      return { ...state, volume: action.payload };
-    case 'SET_REPEAT_MODE':
-      return { ...state, repeatMode: action.payload };
-    case 'SET_SHUFFLE_MODE':
-      return { ...state, shuffleMode: action.payload };
-    case 'SET_ERROR':
-      return { ...state, error: action.payload };
-    case 'RESET_PLAYER':
-      return { ...initialState };
-    default:
-      return state;
-  }
-};
-
 // Context
 interface AudioPlayerContextType {
   state: AudioPlayerState;
@@ -118,7 +48,7 @@ interface AudioPlayerContextType {
   skipToPrevious: () => Promise<void>;
   // Queue management
   addToQueue: (track: AudioTrack) => Promise<void>;
-  removeFromQueue: (trackId: string) => void;
+  removeFromQueue: (trackId: string) => Promise<void>;
   setQueue: (tracks: AudioTrack[]) => Promise<void>;
   clearQueue: () => Promise<void>;
   // Settings
@@ -132,99 +62,203 @@ interface AudioPlayerContextType {
 
 const AudioPlayerContext = createContext<AudioPlayerContextType | undefined>(undefined);
 
+// Helper function to convert AudioTrack to TrackPlayer Track
+const convertToTrackPlayerTrack = (track: AudioTrack): Track => ({
+  id: track.id,
+  url: track.url,
+  title: track.title,
+  artist: track.artist || 'Unknown Artist',
+  artwork: track.artwork,
+  duration: track.duration,
+});
+
+// Helper function to convert TrackPlayer Track to AudioTrack
+const convertToAudioTrack = (track: Track | null): AudioTrack | null => {
+  if (!track) return null;
+  return {
+    id: track.id || '',
+    url: track.url || '',
+    title: track.title || 'Unknown Title',
+    artist: track.artist,
+    artwork: typeof track.artwork === 'string' ? track.artwork : undefined,
+    duration: track.duration,
+  };
+};
+
 // Provider component
 export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(audioPlayerReducer, initialState);
+  // Use TrackPlayer hooks for reactive state
+  // Use 250ms update interval for smoother progress bar updates
+  const activeTrack = useActiveTrack();
   const playbackState = usePlaybackState();
-  const progress = useProgress();
+  const progress = useProgress(250);
+  
+  // Local state for additional features
+  const [queue, setQueueState] = useState<AudioTrack[]>([]);
+  const [volume, setVolumeState] = useState<number>(1);
+  const [repeatMode, setRepeatModeState] = useState<'off' | 'track' | 'queue'>('off');
+  const [shuffleMode, setShuffleMode] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isTrackEnded, setIsTrackEnded] = useState<boolean>(false);
 
-  // Convert AudioTrack to Track Player Track
-  const convertToTrackPlayerTrack = (track: AudioTrack): Track => ({
-    id: track.id,
-    url: track.url,
-    title: track.title,
-    artist: track.artist || 'Unknown Artist',
-    artwork: track.artwork,
-    duration: track.duration,
-  });
-
-  // Update state based on Track Player events
-  useEffect(() => {
-    if (playbackState.state === State.Playing) {
-      dispatch({ type: 'SET_PLAYING', payload: true });
-    } else if (playbackState.state === State.Paused) {
-      dispatch({ type: 'SET_PAUSED', payload: true });
-    } else if (playbackState.state === State.Stopped) {
-      dispatch({ type: 'SET_PLAYING', payload: false });
-      dispatch({ type: 'SET_PAUSED', payload: false });
-    } else if (playbackState.state === State.Loading || playbackState.state === State.Buffering) {
-      dispatch({ type: 'SET_LOADING', payload: true });
-    } else {
-      dispatch({ type: 'SET_LOADING', payload: false });
+  // Derive state from TrackPlayer hooks
+  const currentTrack = convertToAudioTrack(activeTrack ?? null);
+  const isPlaying = playbackState.state === State.Playing;
+  const isPaused = playbackState.state === State.Paused;
+  const isLoading = playbackState.state === State.Buffering || playbackState.state === State.Connecting;
+  
+  // Ensure progress reaches 100% when track ends
+  // Calculate display position that ensures progress bar reaches end
+  const rawPosition = progress.position;
+  const rawDuration = progress.duration;
+  const bufferedPosition = progress.buffered;
+  
+  // If track has ended, use duration as position to show 100%
+  // Otherwise, if position is very close to duration (within 0.2s), treat it as complete
+  let position = rawPosition;
+  let duration = rawDuration;
+  
+  if (duration > 0) {
+    // If track has ended (stopped and not playing/paused), show 100%
+    if (isTrackEnded) {
+      position = duration;
+    } 
+    // If position is very close to duration (within 0.2 seconds), treat it as complete
+    else if (position >= duration - 0.2) {
+      position = duration;
     }
-  }, [playbackState.state]);
+  }
 
-  // Update progress
+  // Sync queue with TrackPlayer
   useEffect(() => {
-    dispatch({ type: 'SET_POSITION', payload: progress.position });
-    dispatch({ type: 'SET_DURATION', payload: progress.duration });
-    dispatch({ type: 'SET_BUFFERED_POSITION', payload: progress.buffered });
-  }, [progress]);
+    const syncQueue = async () => {
+      try {
+        const trackPlayerQueue = await TrackPlayer.getQueue();
+        const audioTracks = trackPlayerQueue
+          .map(track => convertToAudioTrack(track ?? null))
+          .filter((track): track is AudioTrack => track !== null);
+        setQueueState(audioTracks);
+      } catch (err) {
+        console.error('Error syncing queue:', err);
+      }
+    };
+    
+    syncQueue();
+  }, [activeTrack]);
+
+  // Detect when track ends to ensure progress bar reaches 100%
+  useEffect(() => {
+    if (duration > 0 && position >= duration - 0.1 && !isPlaying && !isPaused) {
+      setIsTrackEnded(true);
+    } else if (isPlaying || isPaused) {
+      setIsTrackEnded(false);
+    }
+  }, [position, duration, isPlaying, isPaused]);
 
   // Track Player event listeners
-  useTrackPlayerEvents([Event.PlaybackError], (event) => {
-    if (event.type === Event.PlaybackError) {
-      dispatch({ type: 'SET_ERROR', payload: event.message || 'Playback error occurred' });
+  useTrackPlayerEvents(
+    [Event.PlaybackError, Event.PlaybackQueueEnded, Event.PlaybackActiveTrackChanged, Event.PlaybackState],
+    async (event) => {
+      if (event.type === Event.PlaybackError) {
+        const errorMessage = (event as any).message || 'Playback error occurred';
+        setError(errorMessage);
+        console.error('Playback error:', event);
+      } else if (event.type === Event.PlaybackQueueEnded) {
+        setError(null);
+        // When queue ends, ensure progress shows 100%
+        setIsTrackEnded(true);
+      } else if (event.type === Event.PlaybackActiveTrackChanged) {
+        setError(null);
+        setIsTrackEnded(false);
+        // Sync queue when track changes
+        try {
+          const trackPlayerQueue = await TrackPlayer.getQueue();
+          const audioTracks = trackPlayerQueue
+            .map(track => convertToAudioTrack(track ?? null))
+            .filter((track): track is AudioTrack => track !== null);
+          setQueueState(audioTracks);
+        } catch (err) {
+          console.error('Error syncing queue on track change:', err);
+        }
+      } else if (event.type === Event.PlaybackState) {
+        // Reset track ended state when playback starts again
+        if (playbackState.state === State.Playing) {
+          setIsTrackEnded(false);
+        } else if (playbackState.state === State.Stopped && !isPlaying && !isPaused) {
+          // Track has stopped - ensure progress shows 100%
+          setIsTrackEnded(true);
+        }
+      }
     }
-  });
+  );
 
   // Playback controls
   const playTrack = useCallback(async (track: AudioTrack) => {
     try {
-      dispatch({ type: 'SET_LOADING', payload: true });
-      dispatch({ type: 'SET_ERROR', payload: null });
+      setError(null);
+
+      // If the user tapped the currently loaded track, toggle play/pause or restart if ended
+      if (currentTrack?.id === track.id) {
+        if (isPlaying) {
+          await TrackPlayer.pause();
+        } else {
+          // Check if track has ended (position is at or near the end)
+          const currentPosition = await TrackPlayer.getPosition();
+          const currentDuration = await TrackPlayer.getDuration();
+          
+          // If track has ended (within 0.5 seconds of end), restart from beginning
+          if (currentDuration > 0 && currentPosition >= currentDuration - 0.5) {
+            await TrackPlayer.seekTo(0);
+          }
+          await TrackPlayer.play();
+        }
+        return;
+      }
 
       const trackPlayerTrack = convertToTrackPlayerTrack(track);
-      
-      // Clear queue and add new track
+
+      // Switching tracks: clear queue and add new track
       await TrackPlayer.reset();
       await TrackPlayer.add(trackPlayerTrack);
       await TrackPlayer.play();
-
-      dispatch({ type: 'SET_CURRENT_TRACK', payload: track });
-      dispatch({ type: 'SET_LOADING', payload: false });
     } catch (error) {
       console.error('Error playing track:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to play track' });
-      dispatch({ type: 'SET_LOADING', payload: false });
+      setError(error instanceof Error ? error.message : 'Failed to play track');
     }
-  }, []);
+  }, [currentTrack?.id, isPlaying]);
 
   const pauseTrack = useCallback(async () => {
     try {
       await TrackPlayer.pause();
     } catch (error) {
       console.error('Error pausing track:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to pause track' });
+      setError(error instanceof Error ? error.message : 'Failed to pause track');
     }
   }, []);
 
   const resumeTrack = useCallback(async () => {
     try {
+      // Check if track has ended (position is at or near the end)
+      const currentPosition = await TrackPlayer.getPosition();
+      const currentDuration = await TrackPlayer.getDuration();
+      
+      // If track has ended (within 0.5 seconds of end), restart from beginning
+      if (currentDuration > 0 && currentPosition >= currentDuration - 0.5) {
+        await TrackPlayer.seekTo(0);
+      }
       await TrackPlayer.play();
     } catch (error) {
       console.error('Error resuming track:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to resume track' });
+      setError(error instanceof Error ? error.message : 'Failed to resume track');
     }
   }, []);
 
   const stopTrack = useCallback(async () => {
     try {
       await TrackPlayer.stop();
-      dispatch({ type: 'SET_CURRENT_TRACK', payload: null });
     } catch (error) {
       console.error('Error stopping track:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to stop track' });
+      setError(error instanceof Error ? error.message : 'Failed to stop track');
     }
   }, []);
 
@@ -233,7 +267,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       await TrackPlayer.seekTo(position);
     } catch (error) {
       console.error('Error seeking:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to seek' });
+      setError(error instanceof Error ? error.message : 'Failed to seek');
     }
   }, []);
 
@@ -242,7 +276,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       await TrackPlayer.skipToNext();
     } catch (error) {
       console.error('Error skipping to next:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to skip to next' });
+      setError(error instanceof Error ? error.message : 'Failed to skip to next');
     }
   }, []);
 
@@ -251,7 +285,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       await TrackPlayer.skipToPrevious();
     } catch (error) {
       console.error('Error skipping to previous:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to skip to previous' });
+      setError(error instanceof Error ? error.message : 'Failed to skip to previous');
     }
   }, []);
 
@@ -260,85 +294,113 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     try {
       const trackPlayerTrack = convertToTrackPlayerTrack(track);
       await TrackPlayer.add(trackPlayerTrack);
-      dispatch({ type: 'ADD_TO_QUEUE', payload: track });
+      // Queue will be synced via useEffect
     } catch (error) {
       console.error('Error adding to queue:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to add to queue' });
+      setError(error instanceof Error ? error.message : 'Failed to add to queue');
     }
   }, []);
 
-  const removeFromQueue = useCallback((trackId: string) => {
-    dispatch({ type: 'REMOVE_FROM_QUEUE', payload: trackId });
-    // Note: TrackPlayer queue management would need additional implementation
+  const removeFromQueue = useCallback(async (trackId: string) => {
+    try {
+      const trackPlayerQueue = await TrackPlayer.getQueue();
+      const trackIndex = trackPlayerQueue.findIndex(t => t.id === trackId);
+      if (trackIndex !== -1) {
+        await TrackPlayer.remove(trackIndex);
+        // Queue will be synced via useEffect
+      }
+    } catch (error) {
+      console.error('Error removing from queue:', error);
+      setError(error instanceof Error ? error.message : 'Failed to remove from queue');
+    }
   }, []);
 
   const setQueue = useCallback(async (tracks: AudioTrack[]) => {
     try {
       const trackPlayerTracks = tracks.map(convertToTrackPlayerTrack);
       await TrackPlayer.reset();
-      await TrackPlayer.add(trackPlayerTracks);
-      dispatch({ type: 'SET_QUEUE', payload: tracks });
+      if (trackPlayerTracks.length > 0) {
+        await TrackPlayer.add(trackPlayerTracks);
+      }
+      // Queue will be synced via useEffect, but update immediately for responsiveness
+      setQueueState(tracks);
     } catch (error) {
       console.error('Error setting queue:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to set queue' });
+      setError(error instanceof Error ? error.message : 'Failed to set queue');
     }
   }, []);
 
   const clearQueue = useCallback(async () => {
     try {
       await TrackPlayer.reset();
-      dispatch({ type: 'SET_QUEUE', payload: [] });
-      dispatch({ type: 'SET_CURRENT_TRACK', payload: null });
+      // Queue will be synced via useEffect
     } catch (error) {
       console.error('Error clearing queue:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to clear queue' });
+      setError(error instanceof Error ? error.message : 'Failed to clear queue');
     }
   }, []);
 
   // Settings
-  const setVolume = useCallback(async (volume: number) => {
+  const setVolume = useCallback(async (volumeValue: number) => {
     try {
-      await TrackPlayer.setVolume(volume);
-      dispatch({ type: 'SET_VOLUME', payload: volume });
+      await TrackPlayer.setVolume(volumeValue);
+      setVolumeState(volumeValue);
     } catch (error) {
       console.error('Error setting volume:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to set volume' });
+      setError(error instanceof Error ? error.message : 'Failed to set volume');
     }
   }, []);
 
   const setRepeatMode = useCallback(async (mode: 'off' | 'track' | 'queue') => {
     try {
       // Convert to TrackPlayer repeat mode
-      const trackPlayerMode = mode === 'off' ? 0 : mode === 'track' ? 1 : 2;
+      const trackPlayerMode = mode === 'off' ? RepeatMode.Off : mode === 'track' ? RepeatMode.Track : RepeatMode.Queue;
       await TrackPlayer.setRepeatMode(trackPlayerMode);
-      dispatch({ type: 'SET_REPEAT_MODE', payload: mode });
+      setRepeatModeState(mode);
     } catch (error) {
       console.error('Error setting repeat mode:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to set repeat mode' });
+      setError(error instanceof Error ? error.message : 'Failed to set repeat mode');
     }
   }, []);
 
   const toggleShuffle = useCallback(async () => {
     try {
-      const newShuffleMode = !state.shuffleMode;
+      const newShuffleMode = !shuffleMode;
       // TrackPlayer doesn't have built-in shuffle, would need custom implementation
-      dispatch({ type: 'SET_SHUFFLE_MODE', payload: newShuffleMode });
+      // For now, we just toggle the state
+      setShuffleMode(newShuffleMode);
     } catch (error) {
       console.error('Error toggling shuffle:', error);
-      dispatch({ type: 'SET_ERROR', payload: error instanceof Error ? error.message : 'Failed to toggle shuffle' });
+      setError(error instanceof Error ? error.message : 'Failed to toggle shuffle');
     }
-  }, [state.shuffleMode]);
+  }, [shuffleMode]);
 
   // Utilities
   const isTrackPlaying = useCallback((trackId: string) => {
-    return state.currentTrack?.id === trackId && state.isPlaying;
-  }, [state.currentTrack, state.isPlaying]);
+    return currentTrack?.id === trackId && isPlaying;
+  }, [currentTrack, isPlaying]);
 
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   }, []);
+
+  // Construct state object
+  const state: AudioPlayerState = {
+    currentTrack,
+    queue,
+    isPlaying,
+    isPaused,
+    isLoading,
+    position,
+    duration,
+    bufferedPosition,
+    volume,
+    repeatMode,
+    shuffleMode,
+    error,
+  };
 
   const contextValue: AudioPlayerContextType = {
     state,

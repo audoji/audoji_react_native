@@ -1,3 +1,4 @@
+// Reactotron - only in development
 if (__DEV__) {
   require('./ReactotronConfig');
 }
@@ -7,12 +8,16 @@ if (__DEV__) {
  */
 
 import {AppRegistry} from 'react-native';
-import TrackPlayer from 'react-native-track-player';
 import App from './App';
 import {name as appName} from './app.json';
-import trackPlayerService from './src/services/trackPlayerService';
 
 AppRegistry.registerComponent(appName, () => App);
 
-// Register the Track Player service for background playback
-TrackPlayer.registerPlaybackService(() => trackPlayerService);
+// Track Player - wrapped in try/catch to prevent crashes
+try {
+  const TrackPlayer = require('react-native-track-player').default;
+  const trackPlayerService = require('./src/services/trackPlayerService').default;
+  TrackPlayer.registerPlaybackService(() => trackPlayerService);
+} catch (e) {
+  console.warn('Track Player registration failed:', e);
+}

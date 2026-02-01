@@ -20,6 +20,11 @@ export interface UploadRecordingResponse {
   message: string;
 }
 
+export interface TranscriptionResponse {
+  file: string; // S3 URL of converted audio
+  transcription: string;
+}
+
 export interface CreateAudojiFromRecordingRequest {
   title: string;
   audioUrl: string;
@@ -28,33 +33,60 @@ export interface CreateAudojiFromRecordingRequest {
   personal_message?: string;
 }
 
+export interface CreateAudojiFromRecordingFilesRequest {
+  title: string;
+  audioFile: {
+    uri: string;
+    type: string;
+    name: string;
+  };
+  transcription: string;
+  mood?: string[];
+  artist?: string;
+  personalMessage?: string;
+  coverImage?: {
+    uri: string;
+    type: string;
+    name: string;
+  };
+}
+
 class RecordingService {
   /**
-   * Upload audio file to S3 and get transcription from OpenAI
-   * Based on PRD: POST /recording/upload - Upload audio, convert to MP3, transcribe with OpenAI
+   * Upload audio file to get transcription from OpenAI
+   * POST /audoji/transcribe - Upload audio and transcribe with OpenAI (no file is stored server-side)
+   * This endpoint expects field name 'recording'
    */
-  async uploadRecording(audioFile: UploadRecordingRequest['audioFile']): Promise<UploadRecordingResponse> {
+  async getTranscription(audioFile: UploadRecordingRequest['audioFile']): Promise<TranscriptionResponse> {
     try {
       const formData = new FormData();
       
-      // Append the audio file to FormData
-      formData.append('audio', {
+      // Backend expects field name 'recording' (see recording.route.js)
+      formData.append('recording', {
         uri: audioFile.uri,
-        type: audioFile.type || 'audio/m4a',
+        type: audioFile.type || 'audio/mp4', // Backend expects audio/mp4 (m4a)
         name: audioFile.name || 'recording.m4a',
       } as any);
 
-      const response = await apiClient.post('/recording/upload', formData, {
+      // Use the new Audoji-scoped transcription endpoint.
+      // This endpoint ONLY transcribes and does not upload the file anywhere.
+      const response = await apiClient.post('/audoji/transcribe', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
-        // Increase timeout for file upload
-        timeout: 60000, // 60 seconds
+        // Increase timeout for file upload and transcription
+        timeout: 120000, // 120 seconds (transcription can take time)
       });
 
-      return response.data;
+      // Backend returns: { transcription: string }
+      const responseData = response.data?.data || response.data;
+      return {
+        // No file is uploaded/stored for this endpoint; keep field for backwards compatibility.
+        file: responseData.file || responseData.audioUrl,
+        transcription: responseData.transcription || '',
+      };
     } catch (error: any) {
-      console.error('Upload recording error:', error);
+      console.error('Get transcription error:', error);
       
       // Handle specific error cases
       if (error.response?.status === 413) {
@@ -65,25 +97,130 @@ class RecordingService {
         throw new Error('Upload timeout. Please check your connection and try again.');
       }
       
-      throw new Error(error.response?.data?.message || 'Failed to upload recording. Please try again.');
+      throw new Error(error.response?.data?.message || 'Failed to get transcription. Please try again.');
     }
   }
 
   /**
-   * Create an Audoji from uploaded recording
-   * Based on PRD: POST /audoji - Create new audoji
+   * @deprecated Use getTranscription instead
+   * Legacy wrapper maintained for backward compatibility.
+   */
+  async uploadRecording(audioFile: UploadRecordingRequest['audioFile']): Promise<UploadRecordingResponse> {
+    try {
+      const transcriptionData = await this.getTranscription(audioFile);
+      
+      // Map to old response format for backward compatibility
+      return {
+        success: true,
+        data: {
+          // /audoji/transcribe does not upload/store the audio anywhere.
+          // Keep audioUrl empty to avoid implying persistence.
+          audioUrl: transcriptionData.file || '',
+          transcription: transcriptionData.transcription,
+          duration: 0,
+          fileSize: 0,
+          format: 'm4a',
+        },
+        message: 'Recording transcribed successfully',
+      };
+    } catch (error: any) {
+      throw error;
+    }
+  }
+
+  /**
+   * Create an Audoji directly from recording files using /audoji endpoint
+   * This method handles the complete flow: audio file + cover image (optional) + metadata
+   * Backend requires: audojiUrl (file) + body fields. coverImage is optional.
+   */
+  async createAudojiFromRecordingFiles(data: CreateAudojiFromRecordingFilesRequest): Promise<any> {
+    try {
+      const formData = new FormData();
+
+      // Add cover image (optional)
+      if (data.coverImage) {
+        formData.append('coverImage', {
+          uri: data.coverImage.uri,
+          type: data.coverImage.type || 'image/png',
+          name: data.coverImage.name || 'cover.png',
+        } as any);
+      }
+
+      // Add audio file (backend expects 'audojiUrl' field name)
+      // Note: Backend /audoji endpoint expects audio/wav, but recordings produce audio/m4a
+      // We'll try with the original format first. If backend rejects it, we'll need to:
+      // 1. Convert M4A to WAV client-side (requires additional library), OR
+      // 2. Modify backend to accept M4A/MP3 formats
+      // For now, we'll send M4A and handle the error gracefully
+      // Our backend /audoji route accepts WAV + common M4A/MP4 mimetypes.
+      // React Native recorders frequently produce .m4a but report mimetype as audio/mp4.
+      const audioType = data.audioFile.type || 'audio/mp4';
+      formData.append('audojiUrl', {
+        uri: data.audioFile.uri,
+        type: audioType,
+        name: data.audioFile.name || 'recording.m4a',
+      } as any);
+
+      // Add body fields
+      formData.append('title', data.title);
+      formData.append('artist', data.artist || 'User Recording');
+      formData.append('lyric', data.transcription || '');
+      
+      const moodArray = data.mood && data.mood.length > 0 ? data.mood : ['User Recording'];
+      // Backend accepts either:
+      // - an array (multipart can send repeated keys), or
+      // - a comma-separated string (which it splits and trims)
+      // Use comma-separated string for compatibility.
+      formData.append('mood', moodArray.join(','));
+
+      if (data.personalMessage) {
+        formData.append('personalMessage', data.personalMessage);
+      }
+
+      const response = await apiClient.post('/audoji', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        timeout: 120000, // 120 seconds for file upload
+      });
+
+      return response.data;
+    } catch (error: any) {
+      console.error('Create audoji from files error:', error);
+      
+      // Handle specific error cases
+      if (error.response?.status === 400) {
+        const errorMessage = error.response?.data?.message || '';
+        // Check if it's an audio format error
+        if (errorMessage.includes('wav') || errorMessage.includes('wave') || errorMessage.includes('format')) {
+          throw new Error('Audio format not supported. The backend requires WAV format. Please contact support or try a different recording method.');
+        }
+        throw new Error(errorMessage || 'Invalid request. Please check your audio format.');
+      } else if (error.response?.status === 413) {
+        throw new Error('File is too large. Please record a shorter clip.');
+      } else if (error.response?.status === 415) {
+        throw new Error('Audio format not supported. The backend requires WAV format for audoji creation.');
+      }
+      
+      throw new Error(error.response?.data?.message || 'Failed to create audoji. Please try again.');
+    }
+  }
+
+  /**
+   * @deprecated Use createAudojiFromRecordingFiles instead
+   * Create an Audoji from uploaded recording (old method using URL)
    */
   async createAudojiFromRecording(data: CreateAudojiFromRecordingRequest): Promise<any> {
     try {
       const audojiData = {
         title: data.title,
-        artist: 'User Recording', // Default for user recordings
-        cover_image: '', // Will be handled by backend or use default
+        artist: 'User Recording',
+        cover_image: '',
         audoji_url: data.audioUrl,
         mood: data.mood || ['User Recording'],
         lyric: data.transcription,
-        songId: '', // Not applicable for user recordings
-        generatedAudojiId: `user_${Date.now()}`, // Generate unique ID
+        songId: '',
+        generatedAudojiId: `user_${Date.now()}`,
         personal_message: data.personal_message,
       };
 
@@ -96,12 +233,11 @@ class RecordingService {
   }
 
   /**
-   * Get upload progress (if supported by backend)
+   * @deprecated This was tied to /recording/upload. /audoji/transcribe does not support progress polling.
    */
   async getUploadProgress(uploadId: string): Promise<{ progress: number; status: string }> {
     try {
-      const response = await apiClient.get(`/recording/upload/progress/${uploadId}`);
-      return response.data;
+      throw new Error('Upload progress is not supported for /audoji/transcribe');
     } catch (error) {
       console.warn('Failed to get upload progress:', error);
       return { progress: 0, status: 'unknown' };
@@ -109,11 +245,11 @@ class RecordingService {
   }
 
   /**
-   * Cancel ongoing upload (if supported by backend)
+   * @deprecated This was tied to /recording/upload. /audoji/transcribe does not support cancel.
    */
   async cancelUpload(uploadId: string): Promise<void> {
     try {
-      await apiClient.delete(`/recording/upload/${uploadId}`);
+      throw new Error('Cancel is not supported for /audoji/transcribe');
     } catch (error) {
       console.warn('Failed to cancel upload:', error);
     }

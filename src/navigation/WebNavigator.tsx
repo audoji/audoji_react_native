@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#e5e7eb',
     paddingVertical: 8,
     paddingHorizontal: 16,
-    shadowColor: '#000',
+    shadowColor: '#2B2B2B',
     shadowOffset: {
       width: 0,
       height: -2,

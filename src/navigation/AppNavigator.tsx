@@ -2,26 +2,25 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AuthNavigator from './AuthNavigator';
 import MainNavigator from './MainNavigator';
-import { useAuth } from '../contexts/AuthContext';
 
 export type RootStackParamList = {
-  Auth: undefined;
   Main: undefined;
+  Auth: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator: React.FC = () => {
-  const { isAuthenticated } = useAuth();
-  console.log('isAuthenticated', isAuthenticated);
-
+  // Always show MainNavigator - it handles unauthenticated state internally
+  // AuthNavigator can be accessed via navigation when needed (e.g., for login)
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {isAuthenticated ? (
-        <Stack.Screen name="Main" component={MainNavigator} />
-      ) : (
-        <Stack.Screen name="Auth" component={AuthNavigator} />
-      )}
+      <Stack.Screen name="Main" component={MainNavigator} />
+      <Stack.Screen 
+        name="Auth" 
+        component={AuthNavigator}
+        options={{ presentation: 'modal' }}
+      />
     </Stack.Navigator>
   );
 };

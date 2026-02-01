@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   selectedTab: {
-    backgroundColor: theme.colors.primary[50],
-    borderColor: theme.colors.primary[50],
+    backgroundColor: theme.colors.primary[100],
+    borderColor: theme.colors.primary[100],
   },
   tabText: {
     fontSize: 14,

@@ -6,7 +6,7 @@ import AudioRecorderPlayer, {
   AudioSourceAndroidType,
   OutputFormatAndroidType,
 } from 'react-native-audio-recorder-player';
-import { Platform, PermissionsAndroid, Alert } from 'react-native';
+import { Platform, PermissionsAndroid, Alert, Linking } from 'react-native';
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 
 export interface RecordingState {
@@ -100,6 +100,21 @@ const useAudioRecorder = (): UseAudioRecorderReturn => {
         const result = await request(PERMISSIONS.IOS.MICROPHONE);
         const isGranted = result === RESULTS.GRANTED;
         setIsPermissionGranted(isGranted);
+
+        if (!isGranted && (result === RESULTS.BLOCKED || result === RESULTS.UNAVAILABLE)) {
+          Alert.alert(
+            'Microphone Permission',
+            result === RESULTS.UNAVAILABLE
+              ? 'Microphone access is not available on this device or is restricted.'
+              : 'Microphone access is blocked. Please enable it in Settings.',
+            result === RESULTS.BLOCKED
+              ? [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Open Settings', onPress: () => Linking.openSettings() },
+                ]
+              : [{ text: 'OK' }]
+          );
+        }
         return isGranted;
       }
     } catch (error) {
