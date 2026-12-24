@@ -11,6 +11,7 @@ import {
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import authService from '../services/api/authService';
+import PasswordInput from '../components/PasswordInput';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
 
 type ResetPasswordScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'ResetPassword'>;
@@ -100,20 +101,24 @@ const ResetPasswordScreen: React.FC = () => {
         autoCorrect={false}
       />
 
-      <TextInput
+      <PasswordInput
+        containerStyle={styles.passwordContainer}
+        iconColor="#6b7280"
+        fieldName="new password"
         style={styles.input}
         placeholder="New Password"
         value={password}
         onChangeText={setPassword}
-        secureTextEntry
       />
 
-      <TextInput
+      <PasswordInput
+        containerStyle={styles.passwordContainer}
+        iconColor="#6b7280"
+        fieldName="password confirmation"
         style={styles.input}
         placeholder="Confirm New Password"
         value={confirmPassword}
         onChangeText={setConfirmPassword}
-        secureTextEntry
       />
 
       <TouchableOpacity
@@ -168,6 +173,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     fontSize: 16,
     backgroundColor: '#f9fafb',
+  },
+  passwordContainer: {
+    marginBottom: 16,
   },
   button: {
     backgroundColor: '#6366f1',
