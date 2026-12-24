@@ -20,6 +20,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import GradientButton from '../components/GradientButton';
+import PasswordInput from '../components/PasswordInput';
 
 type LoginScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 
@@ -127,13 +128,14 @@ const LoginScreen: React.FC = () => {
                 selectionColor={palette.primaryEnd}
               />
 
-              <TextInput
+              <PasswordInput
+                containerStyle={styles.passwordContainer}
+                iconColor={palette.textMuted}
                 style={styles.input}
                 placeholder="Password"
                 placeholderTextColor={palette.textMuted}
                 value={password}
                 onChangeText={setPassword}
-                secureTextEntry
                 selectionColor={palette.primaryEnd}
               />
 
@@ -199,6 +201,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     backgroundColor: palette.surface,
     color: palette.textPrimary,
+  },
+  passwordContainer: {
+    marginBottom: 14,
   },
   linkButton: {
     marginTop: 14,
